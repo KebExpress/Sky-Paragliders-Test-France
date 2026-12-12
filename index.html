@@ -173,6 +173,7 @@
     <section id="viewAdmin" hidden class="space-y-4">
       <div class="flex border-b border-slate-300 gap-1 overflow-x-auto">
         <button onclick="switchTab('tests')" id="tab-tests" class="py-2 px-3 font-bold text-sm whitespace-nowrap tab-on">🚨 Tests en cours</button>
+        <button onclick="switchTab('alertes')" id="tab-alertes" class="py-2 px-3 font-bold text-sm whitespace-nowrap tab-off">🔔 Alertes <span id="alertBadge" hidden class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] text-white"></span></button>
         <button onclick="switchTab('materiel')" id="tab-materiel" class="py-2 px-3 font-bold text-sm whitespace-nowrap tab-off">📦 Matériel</button>
         <button onclick="switchTab('historique')" id="tab-historique" class="py-2 px-3 font-bold text-sm whitespace-nowrap tab-off">🕑 Historique</button>
         <button onclick="switchTab('reglages')" id="tab-reglages" class="py-2 px-3 font-bold text-sm whitespace-nowrap tab-off">⚙️ Réglages</button>
@@ -184,9 +185,15 @@
         <div id="testsList" class="space-y-3 text-xs"></div>
       </div>
 
+      <div id="page-alertes" hidden class="space-y-3 text-xs">
+        <div class="flex gap-3 text-[11px] text-slate-500"><span><span class="inline-block w-3 h-3 rounded-sm align-middle" style="background:#dc2626"></span> dépassé</span><span><span class="inline-block w-3 h-3 rounded-sm align-middle" style="background:#f97316"></span> à prévoir dans le mois</span></div>
+        <div id="alertsList" class="space-y-2"></div>
+      </div>
+
       <div id="page-materiel" hidden class="space-y-3">
         <button onclick="openItemModal()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm shadow">➕ Ajouter une voile ou une sellette</button>
         <input type="search" id="itemSearch" oninput="renderItems()" placeholder="🔍 Rechercher (marque, modèle, taille, S/N, couleur…)" class="w-full p-2 border border-slate-300 rounded text-xs">
+        <div id="parcValue" class="text-xs"></div>
         <div id="itemChips" class="flex flex-wrap gap-1 text-xs"></div>
         <button onclick="printQrList()" class="w-full py-2 border border-slate-300 bg-white hover:bg-slate-50 rounded-lg text-xs font-bold text-slate-700">🖨️ Imprimer les QR codes de la liste affichée (A4 : 4 × 6)</button>
         <div id="itemsList" class="space-y-2 text-xs"></div>
@@ -289,6 +296,31 @@
         </div>
 
         <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+          <h3 class="text-sm">🔧 Révisions</h3>
+          <p class="text-[11px] text-slate-500">L'échéance de chaque voile et sellette est calculée d'après les données du constructeur (tableau ci-dessous, reconnu à partir de la marque), au premier seuil atteint : mois depuis la dernière révision (ou la mise en service), heures ou vols. Un intervalle personnalisé peut être saisi sur la fiche du matériel. Une révision dépassée bloque le prêt et déclenche un e-mail à l'adresse de référence.</p>
+          <label class="flex items-start gap-2"><input type="checkbox" id="rvCommercial" class="mt-0.5"><span><b>Usage commercial</b> (prêt à des clients) : appliquer l'intervalle plus court que certains constructeurs imposent aux écoles et au matériel loué ou prêté. <span class="text-slate-400">Recommandé.</span></span></label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block"><span class="font-bold text-slate-600">Coût moyen révision voile (€ HT)</span><input type="number" id="rvCoutVoile" min="0" step="1" class="w-full p-2 border border-slate-300 rounded mt-1"></label>
+            <label class="block"><span class="font-bold text-slate-600">Coût moyen révision sellette (€ HT)</span><input type="number" id="rvCoutSellette" min="0" step="1" class="w-full p-2 border border-slate-300 rounded mt-1"></label>
+          </div>
+          <p class="text-[11px] text-slate-400">Le coût moyen est réparti sur l'intervalle en heures et ajouté au prix de l'heure de vol calculé, et proposé par défaut quand vous enregistrez une révision.</p>
+          <button onclick="saveRevisionSettings()" class="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-2 rounded">Enregistrer</button>
+          <div id="revTable" class="overflow-x-auto"></div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+          <h3 class="text-sm">💶 Rentabilité du matériel</h3>
+          <p class="text-[11px] text-slate-500">Prix d'achat et prix de l'heure de vol sont saisis et calculés <b>hors taxes</b>. Prix de l'heure auto = prix d'achat HT ÷ durée de vie. Prix de vente conseillé = prix d'achat HT − heures × prix de l'heure HT (sans descendre sous la valeur minimum), puis converti <b>TTC</b> avec le taux de TVA ci-dessous et arrondi à 10 €.</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <label class="block"><span class="font-bold text-slate-600">Taux de TVA (%)</span><input type="number" id="rTva" min="0" max="30" step="0.1" class="w-full p-2 border border-slate-300 rounded mt-1"></label>
+            <label class="block"><span class="font-bold text-slate-600">Durée de vie d'une voile (h)</span><input type="number" id="rVieVoile" min="10" step="10" class="w-full p-2 border border-slate-300 rounded mt-1"></label>
+            <label class="block"><span class="font-bold text-slate-600">Durée de vie d'une sellette (h)</span><input type="number" id="rVieSellette" min="10" step="10" class="w-full p-2 border border-slate-300 rounded mt-1"></label>
+            <label class="block"><span class="font-bold text-slate-600">Valeur minimum (% du prix)</span><input type="number" id="rPlancher" min="0" max="90" step="5" class="w-full p-2 border border-slate-300 rounded mt-1"></label>
+          </div>
+          <button onclick="saveRentab()" class="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-2 rounded">Enregistrer</button>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
           <h3 class="text-sm">⏱️ Tests</h3>
           <label class="block"><span class="font-bold text-slate-600">Durée d'un test (heures)</span>
             <input type="number" id="sDuree" min="0.25" max="240" step="0.25" class="w-full p-2 border border-slate-300 rounded mt-1"></label>
@@ -383,6 +415,30 @@
     </div>
   </div>
 
+  <div id="revisionModal" hidden class="modal fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onclick="backdropClose(event,'revisionModal')">
+    <div class="bg-white w-full max-w-md rounded-xl p-5 space-y-3 shadow-xl text-xs">
+      <h3 class="text-lg">🔧 Enregistrer une révision</h3>
+      <p id="rvLabel" class="font-bold text-sm"></p>
+      <p id="rvInfo" class="text-slate-500"></p>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="block"><span class="font-bold text-slate-600">Date de la révision</span><input type="date" id="rvDate" class="w-full p-2 border border-slate-300 rounded mt-1"></label>
+        <label class="block"><span class="font-bold text-slate-600">Coût HT (€)</span><input type="number" id="rvCout" min="0" step="0.01" class="w-full p-2 border border-slate-300 rounded mt-1"></label>
+      </div>
+      <input type="text" id="rvAtelier" maxlength="80" placeholder="Atelier / contrôleur (facultatif)" class="w-full p-2 border border-slate-300 rounded">
+      <div class="flex gap-3">
+        <label class="flex items-center gap-1"><input type="radio" name="rvRes" id="rvOk" checked> Conforme</label>
+        <label class="flex items-center gap-1"><input type="radio" name="rvRes" id="rvKo"> Non conforme (matériel rendu indisponible)</label>
+      </div>
+      <label id="rvDispoRow" class="flex items-center gap-2"><input type="checkbox" id="rvDispo" checked> Remettre le matériel disponible</label>
+      <input type="text" id="rvRemarque" maxlength="200" placeholder="Remarque (porosité, suspentes changées, calage…)" class="w-full p-2 border border-slate-300 rounded">
+      <p class="text-[11px] text-slate-400">Les heures et vols actuels du matériel deviennent la nouvelle référence pour la prochaine révision.</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('revisionModal')" class="px-4 py-2 border border-slate-300 rounded">Annuler</button>
+        <button onclick="submitRevision()" class="px-4 py-2 bg-green-700 text-white font-bold rounded">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
   <div id="returnModal" hidden class="modal fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onclick="backdropClose(event,'returnModal')">
     <div class="bg-white w-full max-w-md rounded-xl p-5 space-y-3 shadow-xl text-xs">
       <h3 class="text-lg">🔄 Restitution</h3>
@@ -421,8 +477,23 @@
         <select id="iHomol" class="p-2 border border-slate-300 rounded col-span-2" data-voile></select>
         <input type="number" id="iPtvMin" min="0" placeholder="PTV mini (kg)" class="p-2 border border-slate-300 rounded" data-voile>
         <input type="number" id="iPtvMax" min="0" placeholder="PTV maxi (kg)" class="p-2 border border-slate-300 rounded" data-voile>
-        <label class="block"><span class="text-slate-500">Heures de vol cumulées</span><input type="number" id="iHeures" min="0" step="0.01" class="w-full p-2 border border-slate-300 rounded"></label>
+        <label class="block"><span class="text-slate-500">Heures de vol cumulées</span><input type="number" id="iHeures" min="0" step="0.01" oninput="previewValuation()" class="w-full p-2 border border-slate-300 rounded"></label>
         <label class="block"><span class="text-slate-500">Vols cumulés</span><input type="number" id="iVols" min="0" step="1" class="w-full p-2 border border-slate-300 rounded"></label>
+        <div class="col-span-2 border-t border-slate-100 pt-2 font-bold text-slate-600">💶 Rentabilité (visible uniquement par les administrateurs)</div>
+        <label class="block"><span class="text-slate-500">Prix d'achat HT (€)</span><input type="number" id="iPrixAchat" min="0" step="1" oninput="previewValuation()" class="w-full p-2 border border-slate-300 rounded"></label>
+        <label class="block"><span class="text-slate-500">Prix de l'heure de vol HT (€/h)</span><input type="number" id="iPrixHeure" min="0" step="0.01" oninput="previewValuation()" placeholder="auto" class="w-full p-2 border border-slate-300 rounded"></label>
+        <div class="col-span-2 border-t border-slate-100 pt-2 font-bold text-slate-600">🔧 Révisions</div>
+        <label class="block"><span class="text-slate-500">Mise en service (achat)</span><input type="date" id="iMiseService" oninput="previewRevision()" class="w-full p-2 border border-slate-300 rounded"></label>
+        <label class="block"><span class="text-slate-500">Dernière révision</span><input type="date" id="iDateRev" oninput="previewRevision()" class="w-full p-2 border border-slate-300 rounded"></label>
+        <label class="block"><span class="text-slate-500">Heures à cette révision</span><input type="number" id="iHeuresRev" min="0" step="0.01" oninput="previewRevision()" class="w-full p-2 border border-slate-300 rounded"></label>
+        <label class="block"><span class="text-slate-500">Vols à cette révision</span><input type="number" id="iVolsRev" min="0" step="1" oninput="previewRevision()" class="w-full p-2 border border-slate-300 rounded"></label>
+        <div class="col-span-2 grid grid-cols-3 gap-2">
+          <label class="block"><span class="text-slate-500">Intervalle (mois)</span><input type="number" id="iRevMois" min="1" step="1" oninput="previewRevision()" class="w-full p-2 border border-slate-300 rounded"></label>
+          <label class="block"><span class="text-slate-500">Intervalle (heures)</span><input type="number" id="iRevH" min="1" step="1" oninput="previewRevision()" class="w-full p-2 border border-slate-300 rounded"></label>
+          <label class="block"><span class="text-slate-500">Intervalle (vols)</span><input type="number" id="iRevVols" min="1" step="1" oninput="previewRevision()" class="w-full p-2 border border-slate-300 rounded"></label>
+        </div>
+        <div id="iRevision" class="col-span-2 bg-slate-50 border border-slate-200 rounded p-2 text-[11px]"></div>
+        <div id="iValuation" class="col-span-2 bg-green-50 border border-green-200 rounded p-2 text-[11px]"></div>
         <input type="text" id="iRemarque" maxlength="300" placeholder="Remarque interne (non visible du client)" class="p-2 border border-slate-300 rounded col-span-2">
       </div>
       <div class="flex justify-end gap-2">
@@ -530,7 +601,7 @@
   //    Laissée vide, l'application fonctionne en MODE DÉMO (données sur cet appareil).
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxPnxd1aWNjWQ_G7qQT8NLyIpgTkJyILIeV7sCtBZ8wNSQX2ekpT1oXDdjN6WUcb2aSLA/exec";
   // Numérotation : 1.01, 1.02 … 1.99, puis 2.00, 2.01 … (on change de chiffre avant le point toutes les 100 versions).
-  const APP_VERSION = "1.01";
+  const APP_VERSION = "1.04";
 
   const DEFAULT_LOGO = document.getElementById("appLogo").getAttribute("src");
   const DEFAULT_ICON = document.getElementById("favicon").getAttribute("href");
@@ -550,7 +621,8 @@ var KT = (function () {
 
   // Onglets de la base (Google Sheets) et leurs colonnes, dans l'ordre.
   var SCHEMA = {
-    materiel:   ["id", "type", "marque", "modele", "taille", "couleur", "sn", "homologation", "ptvMin", "ptvMax", "heures", "vols", "statut", "clientId", "debut", "echeance", "retardSignale", "remarque", "creeLe"],
+    materiel:   ["id", "type", "marque", "modele", "taille", "couleur", "sn", "homologation", "ptvMin", "ptvMax", "heures", "vols", "statut", "clientId", "debut", "echeance", "retardSignale", "remarque", "creeLe", "prixAchat", "prixHeure",
+                 "dateMiseService", "dateRevision", "heuresRevision", "volsRevision", "revIntervalH", "revIntervalMois", "revIntervalVols", "coutRevisions", "revAlerte"],
     clients:    ["id", "nom", "email", "telephone", "creeLe"],
     historique: ["id", "date", "action", "itemId", "materiel", "client", "vols", "heures", "remarque", "par"],
     comptes:    ["id", "nom", "identifiant", "empreinte", "sel", "email", "aChanger", "creeLe"],
@@ -595,7 +667,15 @@ var KT = (function () {
     rgpdAdresse: "",
     rgpdSiren: "",
     rgpdEmail: "",
-    conservationMois: "0"       // historique des tests : 0 = effacé au retour du matériel ; sinon durée en mois
+    conservationMois: "0",      // historique des tests : 0 = effacé au retour du matériel ; sinon durée en mois
+    // Rentabilité du matériel : durée de vie utilisée pour calculer le coût d'une heure de vol, et valeur de revente plancher
+    dureeVieVoile: "300",       // heures de vol
+    dureeVieSellette: "600",    // heures de vol
+    tauxTva: "20",              // % — les prix d'achat et le coût de l'heure sont hors taxes ; le prix de vente conseillé est donné TTC
+    coutRevisionVoile: "150",   // coût moyen d'une révision, HT — intégré au prix de l'heure de vol calculé
+    coutRevisionSellette: "60",
+    usageCommercial: "true",    // prêt à des tiers = usage commercial : applique l'intervalle plus court quand le constructeur en prévoit un
+    valeurResiduelleMin: "20"   // % du prix d'achat en dessous duquel le prix de vente conseillé ne descend pas
   };
   // Réglages lisibles sans connexion (écran client).
   var PUBLIC_SETTINGS = ["appName", "logo", "contrat", "dureeHeures", "theme", "rgpdResponsable", "rgpdAdresse", "rgpdSiren", "rgpdEmail", "conservationMois", "garderNomHistorique"];
@@ -661,7 +741,7 @@ var KT = (function () {
     return {
       id: it.id, type: it.type, marque: it.marque, modele: it.modele, taille: it.taille, couleur: it.couleur,
       homologation: it.homologation, ptvMin: it.ptvMin, ptvMax: it.ptvMax, heures: it.heures, vols: it.vols,
-      statut: it.statut, echeance: it.statut === "En test" ? it.echeance : ""
+      statut: it.statut, echeance: it.statut === "En test" ? it.echeance : "", revisionDepassee: !!it._revDepassee
     };
   }
 
@@ -751,7 +831,12 @@ var KT = (function () {
   function newSession(ctx, u) { return ctx.sign({ u: u.id, exp: Date.parse(ctx.now()) + SESSION_DAYS * 86400000 }); }
 
   /* ------------------------------ données ------------------------------ */
+  function markRevisions(db) {
+    var rs = revisionSettings(db), now = new Date().toISOString();
+    db.materiel.forEach(function (it) { Object.defineProperty(it, "_revDepassee", { value: revisionStatus(it, rs, now).etat === "depassee", enumerable: false, configurable: true, writable: true }); });
+  }
   function publicData(db) {
+    markRevisions(db);
     return { settings: allSettings(db, PUBLIC_SETTINGS), items: db.materiel.map(publicItem) };
   }
   function adminData(db, user) {
@@ -777,6 +862,7 @@ var KT = (function () {
       var it = itemById(db, ids[i]);
       if (!it) return fail("Matériel introuvable : il a peut-être été supprimé.");
       if (it.statut !== "Disponible") return fail(label(it) + " n'est plus disponible.", { refresh: true });
+      if (revisionStatus(it, revisionSettings(db), ctx.now()).etat === "depassee") return fail(label(it) + " doit passer en révision avant d'être prêté (intervalle constructeur dépassé).", { refresh: true });
       if (types[it.type]) return fail("Une seule " + it.type.toLowerCase() + " par test.");
       types[it.type] = true; items.push(it);
     }
@@ -873,6 +959,19 @@ var KT = (function () {
     it.ptvMin = type === "Voile" ? ptvMin : ""; it.ptvMax = type === "Voile" ? ptvMax : "";
     it.heures = round2(Math.max(0, num(d.heures))); it.vols = Math.max(0, Math.round(num(d.vols)));
     it.remarque = str(d.remarque).slice(0, 300);
+    var pa = str(d.prixAchat) === "" ? "" : num(d.prixAchat, -1), ph = str(d.prixHeure) === "" ? "" : num(d.prixHeure, -1);
+    if (pa !== "" && (pa < 0 || pa > 100000)) return fail("Prix d'achat invalide.");
+    if (ph !== "" && (ph < 0 || ph > 10000)) return fail("Prix de l'heure de vol invalide.");
+    it.prixAchat = pa === "" ? "" : String(round2(pa)); it.prixHeure = ph === "" ? "" : String(round2(ph));
+    if (d.dateMiseService !== undefined) it.dateMiseService = isoDay(d.dateMiseService);
+    if (d.dateRevision !== undefined) {
+      it.dateRevision = isoDay(d.dateRevision);
+      it.heuresRevision = it.dateRevision ? String(Math.max(0, round2(num(d.heuresRevision, 0)))) : "";
+      it.volsRevision = it.dateRevision ? String(Math.max(0, Math.round(num(d.volsRevision, 0)))) : "";
+      if (it.dateRevision && num(it.heuresRevision) > num(it.heures)) return fail("Les heures à la dernière révision dépassent les heures cumulées.");
+    }
+    ["revIntervalH", "revIntervalMois", "revIntervalVols"].forEach(function (k) { if (d[k] !== undefined) { var v = str(d[k]) === "" ? "" : Math.round(num(d[k], 0)); it[k] = v === "" || v <= 0 ? "" : String(v); } });
+    it.revAlerte = "";
     if (creation) addHistory(db, ctx, "Ajout du matériel", it, "", { par: admin.nom });
     dirty.materiel = true; if (creation) dirty.historique = true;
     return { ok: true, id: it.id };
@@ -940,6 +1039,14 @@ var KT = (function () {
       if (str(s.rgpdEmail) && !isEmail(s.rgpdEmail)) return fail("E-mail de contact « données personnelles » invalide.");
       setSetting(db, "rgpdEmail", lower(s.rgpdEmail));
     }
+    var bornes = { dureeVieVoile: [10, 5000, "Durée de vie d'une voile"], dureeVieSellette: [10, 10000, "Durée de vie d'une sellette"], valeurResiduelleMin: [0, 90, "Valeur résiduelle minimum"], tauxTva: [0, 30, "Taux de TVA"],
+      coutRevisionVoile: [0, 2000, "Coût d'une révision de voile"], coutRevisionSellette: [0, 2000, "Coût d'une révision de sellette"] };
+    for (var bk in bornes) if (s[bk] !== undefined) {
+      var bv = num(s[bk], -1);
+      if (bv < bornes[bk][0] || bv > bornes[bk][1]) return fail(bornes[bk][2] + " : entre " + bornes[bk][0] + " et " + bornes[bk][1] + ".");
+      setSetting(db, bk, String(bk === "tauxTva" ? round2(bv) : Math.round(bv)));
+    }
+    if (s.usageCommercial !== undefined) setSetting(db, "usageCommercial", s.usageCommercial === true || s.usageCommercial === "true" ? "true" : "false");
     if (s.conservationMois !== undefined) {
       var m = Math.round(num(s.conservationMois, -1));
       if (m < 0 || m > 120) return fail("Durée de conservation de l'historique : au retour du matériel, ou entre 1 et 120 mois.");
@@ -979,6 +1086,120 @@ var KT = (function () {
     db.comptes = db.comptes.filter(function (x) { return x.id !== u.id; });
     dirty.comptes = true;
     return { ok: true };
+  }
+
+  /* ------------------------------ révisions ------------------------------ */
+  // Intervalles de révision constructeurs (manuels et pages SAV, relevés en décembre 2026).
+  // mois / h / vols : la révision est due au premier des seuils atteint.
+  // comMois / comH : intervalle plus court prévu par le constructeur pour un usage commercial (école, tandem, prêt).
+  var REVISIONS = {
+    Voile: [
+      { cle: "advance", nom: "Advance", mois: 24, h: 150, vols: 150, note: "Modèles légers (Pi, Theta ULS, Xi, Omega ULS…) : 100 h ou 100 vols.", source: "advance.swiss — Glider check" },
+      { cle: "airdesign", nom: "Air Design", mois: 24, h: 150, note: "Versions Superlight : 100 h. Certains modèles 12 mois.", source: "Instruction de contrôle Air Design (DHV)" },
+      { cle: "bgd", nom: "BGD", mois: 24, h: 150, source: "Manuels BGD — Servicing / Inspection" },
+      { cle: "dudek", nom: "Dudek", mois: 24, h: 150, comMois: 12, comH: 100, note: "Usage commercial (école, tandem) : chaque année après les 24 premiers mois, ou 100 h.", source: "dudek.eu — inspections" },
+      { cle: "gin", nom: "Gin Gliders", mois: 24, h: 150, note: "Selon le modèle : 12 mois / 100 h (compétition) à 24 mois / 200 h. Écoles : 100 h.", source: "Manuels Gin (GTO 2, Condor 2, Tribe…)" },
+      { cle: "gravity", nom: "Gravity", mois: 24, h: 150, comMois: 12, note: "Matériel d'école : 12 mois.", source: "Manuel Gravity X-Pressure" },
+      { cle: "niviuk", nom: "Niviuk", mois: 24, h: 100, source: "niviuk.com — Paraglider inspection" },
+      { cle: "nova", nom: "Nova", mois: 24, h: 100, vols: 200, comMois: 12, note: "Selon le modèle 200 à 400 décollages. Écoles et tandems : chaque année.", source: "Manuels Nova (Aonic, Mentor 5, Xenon)" },
+      { cle: "ozone", nom: "Ozone", mois: 24, h: 100, note: "Contrôle annuel conseillé au-delà de 80 à 100 h de vol par an.", source: "Manuels Ozone (Rush 5, Mojo 4…)" },
+      { cle: "papillon", nom: "Papillon", mois: 24, h: 150, comMois: 12, note: "Ailes d'école : 12 mois.", source: "Manuel Papillon Raqoon" },
+      { cle: "skywalk", nom: "Skywalk", mois: 24, h: 200, source: "Manuel Skywalk Cayenne 4" },
+      { cle: "sky", nom: "Sky Paragliders", mois: 12, vols: 100, note: "Au moins une fois par an ou tous les 100 vols.", source: "Manuels Sky (Kea, Cima PWR)" }
+    ],
+    Sellette: [
+      { cle: "advance", nom: "Advance", mois: 24, note: "Contrôle annuel au-delà de 150 h de vol par an.", source: "Manuel Advance Axess 2" },
+      { cle: "supair", nom: "Supair", mois: 24, note: "Mousquetons et barres d'écartement à remplacer tous les 5 ans ou 500 h.", source: "Manuel Supair Walibi 3" }
+    ],
+    defaut: {
+      Voile: { cle: "", nom: "Autre marque (règle par défaut)", mois: 24, h: 150, note: "Modèle d'instruction de contrôle DHV : 24 mois ou 150 h.", source: "DHV — modèle d'instruction de contrôle" },
+      Sellette: { cle: "", nom: "Autre marque (règle par défaut)", mois: 24, note: "Contrôle tous les 2 ans, plus tôt en cas de doute.", source: "Pratique courante des fabricants" }
+    }
+  };
+  function normBrand(v) { return lower(v).normalize ? lower(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "") : lower(v).replace(/[^a-z0-9]/g, ""); }
+  function brandRule(it) {
+    var type = it.type === "Sellette" ? "Sellette" : "Voile", b = normBrand(it.marque);
+    var list = REVISIONS[type].slice().sort(function (x, y) { return y.cle.length - x.cle.length; });   // « skywalk » avant « sky »
+    for (var i = 0; i < list.length; i++) if (b && b.indexOf(list[i].cle) === 0) return list[i];
+    return REVISIONS.defaut[type];
+  }
+  function addMonthsISO(dateStr, m) {
+    var d = new Date(dateStr + (dateStr.length === 10 ? "T12:00:00Z" : ""));
+    if (isNaN(d.getTime())) return "";
+    var day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + m);
+    var last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+    d.setUTCDate(Math.min(day, last));
+    return d.toISOString().slice(0, 10);
+  }
+  // État de révision d'un matériel : règle appliquée, échéances et état (ok / bientot / depassee).
+  function revisionStatus(it, settings, nowISO) {
+    var s = settings || {}, rule = brandRule(it), com = (s.usageCommercial === undefined ? DEFAULT_SETTINGS.usageCommercial : s.usageCommercial) === "true";
+    var perso = str(it.revIntervalH) !== "" || str(it.revIntervalMois) !== "" || str(it.revIntervalVols) !== "";
+    var mois = perso ? num(it.revIntervalMois, 0) : (com && rule.comMois ? rule.comMois : rule.mois || 0);
+    var h = perso ? num(it.revIntervalH, 0) : (com && rule.comH ? rule.comH : rule.h || 0);
+    var vols = perso ? num(it.revIntervalVols, 0) : rule.vols || 0;
+    var refDate = str(it.dateRevision) || str(it.dateMiseService);
+    var hRef = str(it.dateRevision) ? num(it.heuresRevision, 0) : 0, vRef = str(it.dateRevision) ? num(it.volsRevision, 0) : 0;
+    var out = { regle: rule.nom, note: rule.note || "", source: rule.source || "", perso: perso, commercial: com && !perso && !!(rule.comMois || rule.comH),
+      mois: mois, h: h, vols: vols, refDate: refDate, derniere: str(it.dateRevision), etat: "ok", raisons: [] };
+    var now = Date.parse(nowISO || new Date().toISOString());
+    if (h) { out.heuresRestantes = round2(hRef + h - num(it.heures, 0)); out.prochainesHeures = round2(hRef + h); }
+    if (vols) { out.volsRestants = Math.round(vRef + vols - num(it.vols, 0)); out.prochainsVols = vRef + vols; }
+    if (mois && refDate) { out.prochaineDate = addMonthsISO(refDate, mois); out.joursRestants = Math.floor((Date.parse(out.prochaineDate + "T23:59:59Z") - now) / 86400000); }
+    var bientot = false, depassee = false;
+    if (out.heuresRestantes !== undefined) { if (out.heuresRestantes <= 0) { depassee = true; out.raisons.push("heures"); } else if (out.heuresRestantes <= Math.max(10, h * 0.1)) bientot = true; }
+    if (out.volsRestants !== undefined) { if (out.volsRestants <= 0) { depassee = true; out.raisons.push("vols"); } else if (out.volsRestants <= Math.max(5, vols * 0.1)) bientot = true; }
+    if (out.joursRestants !== undefined) { if (out.joursRestants < 0) { depassee = true; out.raisons.push("date"); } else if (out.joursRestants <= 30) bientot = true; }
+    if (mois && !refDate) out.sansDate = true;
+    out.etat = depassee ? "depassee" : bientot ? "bientot" : "ok";
+    return out;
+  }
+  function revisionSettings(db) { return { usageCommercial: getSetting(db, "usageCommercial") }; }
+  function isoDay(v) { var x = str(v); return /^\d{4}-\d{2}-\d{2}$/.test(x) ? x : ""; }
+
+  function recordRevision(db, req, ctx, admin, dirty) {
+    var it = itemById(db, req.itemId);
+    if (!it) return fail("Matériel introuvable.");
+    if (it.statut === "En test") return fail("Ce matériel est en test : faites d'abord la restitution.");
+    var date = isoDay(req.date) || ctx.now().slice(0, 10);
+    if (Date.parse(date) > Date.parse(ctx.now()) + 86400000) return fail("La date de révision ne peut pas être dans le futur.");
+    var cout = str(req.cout) === "" ? 0 : num(req.cout, -1);
+    if (cout < 0 || cout > 10000) return fail("Coût de révision invalide.");
+    var conforme = req.conforme !== false;
+    it.dateRevision = date; it.heuresRevision = String(round2(num(it.heures, 0))); it.volsRevision = String(Math.round(num(it.vols, 0)));
+    it.coutRevisions = String(round2(num(it.coutRevisions, 0) + cout)); it.revAlerte = "";
+    var rem = str(req.remarque).slice(0, 200);
+    if (!conforme) { it.statut = "Indisponible"; it.remarque = ("Révision du " + date.split("-").reverse().join("/") + " non conforme" + (rem ? " : " + rem : "")).slice(0, 300); }
+    else if (it.statut === "Indisponible" && req.remettreDispo) it.statut = "Disponible";
+    addHistory(db, ctx, conforme ? "Révision conforme" : "Révision non conforme", it, "", { par: admin.nom, heures: it.heuresRevision, vols: it.volsRevision,
+      remarque: [cout ? cout.toFixed(2).replace(".", ",") + " € HT" : "", str(req.atelier), rem].filter(Boolean).join(" · ") });
+    dirty.materiel = dirty.historique = true;
+    return { ok: true };
+  }
+
+  /* ------------------------- rentabilité du matériel ------------------------- */
+  // Coût d'une heure de vol = prix saisi, sinon prix d'achat ÷ durée de vie du type de matériel.
+  // Tout est calculé hors taxes : prix d'achat HT, coût horaire HT, usure HT.
+  // Prix de vente conseillé HT = prix d'achat HT − usure, jamais sous la valeur résiduelle minimum ;
+  // il est donné TTC (TVA du réglage), arrondi à 10 €.
+  function valuation(it, settings) {
+    var s = settings || {}, d = DEFAULT_SETTINGS;
+    var achat = num(it.prixAchat, 0);
+    if (!achat) return null;
+    var vie = num(it.type === "Sellette" ? (s.dureeVieSellette || d.dureeVieSellette) : (s.dureeVieVoile || d.dureeVieVoile), 300) || 300;
+    var auto = str(it.prixHeure) === "";
+    // Coût horaire automatique = amortissement (achat ÷ durée de vie) + révisions (coût moyen ÷ intervalle constructeur en heures).
+    var rev = revisionStatus(it, s), coutRev = num(it.type === "Sellette" ? (s.coutRevisionSellette !== undefined && s.coutRevisionSellette !== "" ? s.coutRevisionSellette : d.coutRevisionSellette)
+      : (s.coutRevisionVoile !== undefined && s.coutRevisionVoile !== "" ? s.coutRevisionVoile : d.coutRevisionVoile), 0);
+    var heureAmort = achat / vie, heureRev = rev.h ? coutRev / rev.h : 0;
+    var heure = auto ? heureAmort + heureRev : num(it.prixHeure, 0);
+    var heures = num(it.heures, 0), usure = heures * heure;
+    var plancher = achat * num(s.valeurResiduelleMin !== undefined && s.valeurResiduelleMin !== "" ? s.valeurResiduelleMin : d.valeurResiduelleMin, 20) / 100;
+    var tva = num(s.tauxTva !== undefined && s.tauxTva !== "" ? s.tauxTva : d.tauxTva, 20);
+    var venteHT = Math.max(plancher, achat - usure), venteTTC = Math.round(venteHT * (1 + tva / 100) / 10) * 10;
+    return { achat: round2(achat), heure: round2(heure), heureAuto: auto, dureeVie: vie, heureAmort: round2(heureAmort), heureRev: round2(heureRev), coutRev: coutRev, revH: rev.h,
+      coutRevisions: round2(num(it.coutRevisions, 0)), usure: round2(usure), plancher: round2(plancher), tva: tva,
+      venteHT: round2(venteTTC / (1 + tva / 100)), venteTTC: venteTTC, vente: venteTTC, auPlancher: achat - usure <= plancher, heuresRestantes: heure > 0 ? Math.max(0, Math.round((achat - plancher) / heure - heures)) : null };
   }
 
   /* --------------------- droits des personnes (RGPD) --------------------- */
@@ -1040,6 +1261,18 @@ var KT = (function () {
       sendMailSafe(ctx, getSetting(db, "emailReference"), "[Retard] " + app + " — " + label(it), "Client : " + (c ? c.nom + " · " + c.email + " · " + c.telephone : "inconnu") + "\nÀ rendre le : " + frDate(it.echeance));
       it.retardSignale = ctx.now(); dirty.materiel = true; n++;
     });
+    // Révisions dépassées : un e-mail à l'adresse de référence, une seule fois par échéance.
+    var rs = revisionSettings(db);
+    db.materiel.forEach(function (it) {
+      var r = revisionStatus(it, rs, ctx.now());
+      var cle = (r.derniere || r.refDate || "x") + "|" + r.raisons.join(",");
+      if (r.etat !== "depassee" || it.revAlerte === cle) return;
+      sendMailSafe(ctx, getSetting(db, "emailReference"), "[Révision] " + app + " — " + label(it),
+        label(it) + (it.sn ? " (S/N " + it.sn + ")" : "") + "\nIntervalle de révision dépassé (" + r.regle + " : " + [r.mois ? r.mois + " mois" : "", r.h ? r.h + " h" : "", r.vols ? r.vols + " vols" : ""].filter(Boolean).join(" / ") + ").\n" +
+        "Heures : " + it.heures + " · Vols : " + it.vols + (r.prochaineDate ? " · Échéance : " + r.prochaineDate.split("-").reverse().join("/") : "") +
+        "\n\nCe matériel ne peut plus être prêté tant que la révision n'est pas enregistrée dans l'application." + signature(db));
+      it.revAlerte = cle; dirty.materiel = true;
+    });
     return { dirty: dirty, count: n };
   }
 
@@ -1050,7 +1283,7 @@ var KT = (function () {
     returnItemAdmin: function (db, req, ctx, u, d) { return returnItem(db, req, ctx, u, d); },
     saveItem: saveItem, deleteItem: deleteItem, setAvailability: setAvailability,
     saveSettings: saveSettings, changePassword: changePassword, saveUser: saveUser, deleteUser: deleteUser,
-    rgpdExport: rgpdExport, rgpdErase: rgpdErase, anonymizeHistory: anonymizeHistory
+    rgpdExport: rgpdExport, rgpdErase: rgpdErase, anonymizeHistory: anonymizeHistory, recordRevision: recordRevision
   };
 
   function handle(db, req, ctx) {
@@ -1089,7 +1322,7 @@ var KT = (function () {
 
   return {
     SCHEMA: SCHEMA, TYPES: TYPES, HOMOLOGATIONS: HOMOLOGATIONS, DEFAULT_SETTINGS: DEFAULT_SETTINGS, DEFAULT_ADMIN: DEFAULT_ADMIN,
-    DEFAULT_THEME: DEFAULT_THEME, THEME_FONTS: THEME_FONTS, THEME_COLORS: THEME_COLORS, cleanTheme: cleanTheme, COPYRIGHT: COPYRIGHT, COPYRIGHT_LONG: COPYRIGHT_LONG,
+    DEFAULT_THEME: DEFAULT_THEME, THEME_FONTS: THEME_FONTS, THEME_COLORS: THEME_COLORS, cleanTheme: cleanTheme, valuation: valuation, revisionStatus: revisionStatus, brandRule: brandRule, REVISIONS: REVISIONS, COPYRIGHT: COPYRIGHT, COPYRIGHT_LONG: COPYRIGHT_LONG,
     handle: handle, checkOverdue: checkOverdue, label: label, hoursLabel: hoursLabel, frDate: frDate
   };
 })();
@@ -1150,7 +1383,9 @@ var KT = (function () {
       mk("MAT-D3", "Voile", "Gin", "Bonanza 3", "S", "Rouge", "GIN-B3-07", "EN C", "75", "92", 21, 40),
       mk("MAT-D4", "Sellette", "Supair", "Delight 4", "M", "Noir", "SUP-D4-02", "", "", "", 8, 15),
       mk("MAT-D5", "Sellette", "Woody Valley", "Wani Light 2", "L", "Gris", "WV-WL2-11", "", "", "", 3, 6)
-    ], clients: [], historique: [], comptes: [], reglages: [] };
+    ].map(it => Object.assign(it, { MAT_D1: { dateMiseService: "2025-01-05", prixAchat: "3290" }, MAT_D2: { dateMiseService: "2024-10-15", prixAchat: "3450" },
+      MAT_D3: { dateMiseService: "2025-09-01", prixAchat: "3990" }, MAT_D4: { dateMiseService: "2025-03-01", prixAchat: "1150" }, MAT_D5: { dateMiseService: "2026-04-01", prixAchat: "990" } }[it.id.replace("-", "_")] || {})),
+    clients: [], historique: [], comptes: [], reglages: [] };
   }
   function demoCall(req) {
     let db; try { db = JSON.parse(localStorage.getItem(DEMO_KEY) || "null"); } catch (e) { db = null; }
@@ -1577,16 +1812,18 @@ var KT = (function () {
     if (session && adminData) { renderTests(); renderItems(); renderHistory(); if (currentTab !== "reglages" || !userIsInteracting()) renderSettings(); }
   }
 
+  function revDue(it) { return !!it.revisionDepassee || (!!adminData && it.prixAchat !== undefined && KT.revisionStatus(it, adminData.settings).etat === "depassee"); }
   function itemOption(it, selectedId) {
-    const free = it.statut === "Disponible";
+    const rev = it.statut === "Disponible" && revDue(it);
+    const free = it.statut === "Disponible" && !rev;
     const extra = it.type === "Voile" ? [it.homologation, (it.ptvMin || it.ptvMax) ? "PTV " + (it.ptvMin || "?") + "-" + (it.ptvMax || "?") + " kg" : ""].filter(Boolean).join(" · ") : "";
-    const state = free ? "" : it.statut === "En test" ? " — en test" : " — indisponible";
+    const state = free ? "" : rev ? " — révision à faire" : it.statut === "En test" ? " — en test" : " — indisponible";
     return `<option value="${esc(it.id)}"${free ? "" : " disabled"}${it.id === selectedId ? " selected" : ""}>${esc(it.marque + " " + it.modele + (it.taille ? " " + it.taille : "") + (it.couleur ? " — " + it.couleur : "") + (extra ? " (" + extra + ")" : "") + state)}</option>`;
   }
   function fillItemSelect(sel, type, filter, preselect) {
     const keep = preselect !== undefined ? preselect : sel.value;
     const list = sortItems(items.filter(i => i.type === type)).filter(filter || (() => true));
-    const free = list.filter(i => i.statut === "Disponible").length;
+    const free = list.filter(i => i.statut === "Disponible" && !revDue(i)).length;
     sel.innerHTML = `<option value="">${type === "Voile" ? "— Pas de voile —" : "— Pas de sellette —"}${list.length ? ` (${free} disponible${free > 1 ? "s" : ""})` : ""}</option>` + list.map(i => itemOption(i, keep)).join("");
     if (keep && sel.querySelector(`option[value="${CSS.escape(keep)}"]:not([disabled])`)) sel.value = keep; else sel.value = "";
   }
@@ -1639,7 +1876,42 @@ var KT = (function () {
   }
 
   /* ---------- admin : tests en cours ---------- */
+  // Onglet Alertes : révisions (rouge = dépassée, orange = à faire dans le mois) et retours en retard (rouge).
+  function computeAlerts() {
+    const out = [], now = Date.now();
+    adminData.items.forEach(i => {
+      const r = KT.revisionStatus(i, adminData.settings);
+      // « Dans le mois » : échéance date ≤ 30 jours, ou heures / vols proches du seuil.
+      if (r.etat === "depassee") out.push({ niveau: "rouge", type: "revision", i, r, titre: "Révision dépassée", detail: revDueText(r) });
+      else if (r.etat === "bientot") out.push({ niveau: "orange", type: "revision", i, r, titre: "Révision à prévoir dans le mois", detail: revDueText(r) });
+      if (isLate(i)) {
+        const c = adminData.clients.find(x => x.id === i.clientId);
+        out.push({ niveau: "rouge", type: "retard", i, titre: "Retour en retard", detail: "à rendre depuis " + fmtTime(i.echeance) + (c ? " · " + c.nom + (c.telephone ? " · " + c.telephone : "") : "") });
+      }
+    });
+    return out.sort((a, b) => (a.niveau === "rouge" ? 0 : 1) - (b.niveau === "rouge" ? 0 : 1));
+  }
+  function renderAlerts() {
+    const list = computeAlerts(), rouges = list.filter(a => a.niveau === "rouge").length;
+    const badge = $("alertBadge");
+    badge.textContent = list.length; badge.style.background = rouges ? "#dc2626" : "#f97316"; show(badge, list.length > 0);
+    $("alertsList").innerHTML = list.length ? list.map(a => {
+      const rouge = a.niveau === "rouge";
+      return `<div class="rounded-xl p-3 flex flex-wrap items-center justify-between gap-2" style="background:${rouge ? "#fef2f2" : "#fff7ed"};border:2px solid ${rouge ? "#dc2626" : "#f97316"}">
+        <div class="min-w-0">
+          <p class="font-bold" style="color:${rouge ? "#b91c1c" : "#c2410c"}">${a.type === "retard" ? "⏰" : rouge ? "⛔" : "⚠️"} ${esc(a.titre)}</p>
+          <p class="font-bold break-words">${TYPE_ICON[a.i.type] || ""} ${esc(label(a.i))}${a.i.sn ? ` <span class="font-normal text-slate-500">· S/N ${esc(a.i.sn)}</span>` : ""}</p>
+          <p class="text-slate-600">${esc(a.detail)}</p>
+          ${a.type === "revision" ? `<p class="text-[11px] text-slate-400">${esc(a.r.perso ? "Intervalle personnalisé" : a.r.regle)} : ${esc(revRuleText(a.r))}${rouge ? " — prêt bloqué jusqu'à la révision" : ""}</p>` : ""}
+        </div>
+        ${a.type === "revision" && a.i.statut !== "En test" ? `<button onclick="openRevision(${jsArg(a.i.id)})" class="shrink-0 px-3 py-2 bg-green-700 text-white font-bold rounded">🔧 Saisir la révision</button>` : ""}
+        ${a.type === "revision" && a.i.statut === "En test" ? `<span class="shrink-0 text-slate-500">en test : révision après le retour</span>` : ""}
+        ${a.type === "retard" ? `<button onclick="openReturn(${jsArg(a.i.id)}, true)" class="shrink-0 px-3 py-2 bg-green-700 text-white font-bold rounded">🔄 Restituer</button>` : ""}
+      </div>`;
+    }).join("") : `<div class="bg-white border border-slate-200 rounded-xl p-6 text-center text-slate-500">✅ Aucune alerte : révisions à jour et aucun retour en retard.</div>`;
+  }
   function renderTests() {
+    renderAlerts();
     const all = adminData.items, inTest = all.filter(i => i.statut === "En test");
     const late = inTest.filter(isLate).length, free = all.filter(i => i.statut === "Disponible").length;
     const tile = (l, v, cls) => `<div class="bg-white border ${cls || "border-slate-200"} rounded-xl p-2 text-center"><p class="text-xl font-bold">${v}</p><p class="text-[10px] text-slate-500 uppercase font-bold">${l}</p></div>`;
@@ -1728,6 +2000,7 @@ var KT = (function () {
     if (!adminData) return;
     const all = adminData.items;
     const chip = (v, l, n) => `<button onclick="setItemFilter('${v}')" class="px-2.5 py-1 rounded-full border font-bold ${itemTypeFilter === v ? "bg-green-700 border-green-700 text-white" : "bg-white border-slate-300 text-slate-600"}">${l} <span class="font-normal opacity-70">${n}</span></button>`;
+    renderParcValue();
     $("itemChips").innerHTML = chip("", "Tous", all.length) + chip("Voile", "🪂 Voiles", all.filter(i => i.type === "Voile").length) + chip("Sellette", "🪑 Sellettes", all.filter(i => i.type === "Sellette").length);
     const list = filteredItems();
     if (!list.length) { $("itemsList").innerHTML = `<div class="bg-white border border-slate-200 rounded-xl p-6 text-center text-slate-500">${all.length ? "Aucun résultat." : "Aucun matériel : ajoutez vos voiles et sellettes de test."}</div>`; return; }
@@ -1740,6 +2013,8 @@ var KT = (function () {
             <p class="font-bold break-words">${TYPE_ICON[i.type]} ${esc(label(i))}</p>
             <p class="text-slate-500">S/N ${esc(i.sn || "—")} · ${esc(KT.hoursLabel(i.heures))} · ${esc(i.vols)} vols${i.type === "Voile" && i.homologation ? " · " + esc(i.homologation) : ""}${i.type === "Voile" && (i.ptvMin || i.ptvMax) ? ` · PTV ${esc(i.ptvMin || "?")}-${esc(i.ptvMax || "?")} kg` : ""}</p>
             ${c ? `<p class="text-amber-700">👤 ${esc(c.nom)} · ${isLate(i) ? "⏰ en retard depuis " : "à rendre "}${esc(fmtTime(i.echeance))}</p>` : ""}
+            ${revisionLine(i)}
+            ${valuationLine(i)}
             ${i.remarque ? `<p class="text-slate-400 italic">${esc(i.remarque)}</p>` : ""}
           </div>
           <div class="flex flex-wrap items-center gap-1 sm:shrink-0">
@@ -1748,6 +2023,7 @@ var KT = (function () {
             ${i.statut === "En test" ? `<button onclick="openReturn(${jsArg(i.id)}, true)" class="px-2 py-1 border border-green-300 text-green-700 rounded">🔄</button>` : ""}
             <button onclick="showQr(${jsArg(i.id)})" class="px-2 py-1 border border-slate-300 rounded">QR</button>
             <button onclick="openItemModal(${jsArg(i.id)})" title="Modifier" class="px-2 py-1 border border-green-300 text-green-700 rounded">✎</button>
+            ${i.statut !== "En test" ? `<button onclick="openRevision(${jsArg(i.id)})" title="Enregistrer une révision" class="px-2 py-1 border border-slate-300 rounded">🔧</button>` : ""}
             ${i.statut === "Disponible" ? `<button onclick="setAvailability(${jsArg(i.id)}, false)" title="Rendre indisponible" class="px-2 py-1 border border-amber-300 text-amber-700 rounded">🚫</button>` : ""}
             ${i.statut === "Indisponible" ? `<button onclick="setAvailability(${jsArg(i.id)}, true)" title="Remettre disponible" class="px-2 py-1 border border-emerald-300 text-emerald-700 rounded">✅</button>` : ""}
             ${i.statut !== "En test" ? `<button onclick="deleteItem(${jsArg(i.id)})" title="Supprimer" class="px-2 py-1 border border-rose-300 text-rose-600 rounded">✕</button>` : ""}
@@ -1755,8 +2031,102 @@ var KT = (function () {
         </div></div>`;
     }).join("");
   }
+  /* ---------- rentabilité ---------- */
+  const euro = (n, dec) => Number(n).toLocaleString("fr-FR", { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 }) + " €";
+  function revisionLine(i) {
+    const r = KT.revisionStatus(i, adminData && adminData.settings);
+    const col = r.etat === "depassee" ? "text-rose-600 font-bold" : r.etat === "bientot" ? "text-amber-600 font-bold" : "text-slate-600";
+    return `<p class="${col}">🔧 ${r.etat === "depassee" ? "Révision dépassée" : r.etat === "bientot" ? "Révision bientôt" : "Révision"} : ${esc(revDueText(r) || "—")} <span class="font-normal text-slate-400">(${esc(r.perso ? "perso" : r.regle)} : ${esc(revRuleText(r))}${r.derniere ? " · dernière le " + esc(r.derniere.split("-").reverse().join("/")) : ""})</span></p>`;
+  }
+  let revisionItemId = null;
+  function openRevision(id) {
+    const it = adminData.items.find(x => x.id === id); if (!it) return;
+    revisionItemId = id;
+    const r = KT.revisionStatus(it, adminData.settings), s = adminData.settings;
+    $("rvLabel").textContent = (TYPE_ICON[it.type] || "") + " " + label(it);
+    $("rvInfo").textContent = `Actuellement ${KT.hoursLabel(it.heures)} · ${it.vols} vols. Règle ${r.perso ? "personnalisée" : r.regle} : ${revRuleText(r)}.`;
+    $("rvDate").value = new Date().toISOString().slice(0, 10);
+    $("rvCout").value = it.type === "Sellette" ? s.coutRevisionSellette : s.coutRevisionVoile;
+    $("rvAtelier").value = ""; $("rvRemarque").value = ""; $("rvOk").checked = true; $("rvDispo").checked = true;
+    show("rvDispoRow", it.statut === "Indisponible");
+    openModal("revisionModal");
+  }
+  async function submitRevision() {
+    const conforme = $("rvOk").checked;
+    const r = await call({ action: "recordRevision", itemId: revisionItemId, date: $("rvDate").value, cout: $("rvCout").value, atelier: $("rvAtelier").value,
+      remarque: $("rvRemarque").value, conforme, remettreDispo: $("rvDispo").checked }, conforme ? "Révision enregistrée." : "Révision non conforme : matériel rendu indisponible.");
+    if (r && r.ok) { closeModal("revisionModal"); refresh(); }
+  }
+  function valuationLine(i) {
+    const v = KT.valuation(i, adminData && adminData.settings);
+    if (!v) return `<p class="text-slate-400">💶 Prix d'achat non renseigné</p>`;
+    return `<p class="text-slate-600">💶 Achat ${euro(v.achat)} HT · ${euro(v.heure, 2)} HT/h${v.heureAuto ? " (auto)" : ""} · usure ${euro(v.usure)} HT · <b class="text-green-800">vente conseillée ${euro(v.venteTTC)} TTC</b>${v.auPlancher ? ` <span class="text-amber-600">(valeur minimum atteinte)</span>` : ""}</p>`;
+  }
+  function renderParcValue() {
+    const vals = adminData.items.map(i => KT.valuation(i, adminData.settings)).filter(Boolean);
+    if (!vals.length) { $("parcValue").innerHTML = ""; return; }
+    const achat = vals.reduce((s, v) => s + v.achat, 0), vente = vals.reduce((s, v) => s + v.venteTTC, 0), usure = vals.reduce((s, v) => s + v.usure, 0);
+    $("parcValue").innerHTML = `<div class="grid grid-cols-3 gap-2">
+      <div class="bg-white border border-slate-200 rounded-lg p-2 text-center"><p class="font-bold text-sm">${euro(achat)}</p><p class="text-[10px] text-slate-500 uppercase font-bold">valeur d'achat HT</p></div>
+      <div class="bg-white border border-slate-200 rounded-lg p-2 text-center"><p class="font-bold text-sm">${euro(usure)}</p><p class="text-[10px] text-slate-500 uppercase font-bold">usure cumulée HT</p></div>
+      <div class="bg-white border border-slate-200 rounded-lg p-2 text-center"><p class="font-bold text-sm text-green-800">${euro(vente)}</p><p class="text-[10px] text-slate-500 uppercase font-bold">revente conseillée TTC</p></div></div>
+      <p class="text-[10px] text-slate-400 mt-1">${vals.length} matériel(s) sur ${adminData.items.length} avec un prix d'achat renseigné.</p>`;
+  }
+  function draftItem() {
+    return { type: $("iType").value, marque: $("iMarque").value, prixAchat: $("iPrixAchat").value, prixHeure: $("iPrixHeure").value, heures: $("iHeures").value, vols: $("iVols").value,
+      dateMiseService: $("iMiseService").value, dateRevision: $("iDateRev").value, heuresRevision: $("iHeuresRev").value, volsRevision: $("iVolsRev").value,
+      revIntervalMois: $("iRevMois").value, revIntervalH: $("iRevH").value, revIntervalVols: $("iRevVols").value };
+  }
+  function revRuleText(r) { return [r.mois ? r.mois + " mois" : "", r.h ? r.h + " h" : "", r.vols ? r.vols + " vols" : ""].filter(Boolean).join(" / ") || "aucun intervalle"; }
+  function revDueText(r) {
+    const parts = [];
+    if (r.prochaineDate) parts.push((r.joursRestants < 0 ? "date dépassée depuis le " : "le ") + r.prochaineDate.split("-").reverse().join("/"));
+    if (r.heuresRestantes !== undefined) parts.push(r.heuresRestantes <= 0 ? "heures dépassées (" + r.prochainesHeures + " h)" : "dans " + KT.hoursLabel(r.heuresRestantes) + " de vol");
+    if (r.volsRestants !== undefined) parts.push(r.volsRestants <= 0 ? "vols dépassés (" + r.prochainsVols + ")" : "dans " + r.volsRestants + " vols");
+    return parts.join(" · ");
+  }
+  function previewRevision() {
+    const it = draftItem(), r = KT.revisionStatus(it, adminData && adminData.settings), rule = KT.brandRule(it);
+    ["iRevMois", "iRevH", "iRevVols"].forEach((id, k) => { $(id).placeholder = String([rule.mois, rule.h, rule.vols][k] || "—"); });
+    const col = r.etat === "depassee" ? "text-rose-600" : r.etat === "bientot" ? "text-amber-600" : "text-emerald-700";
+    $("iRevision").innerHTML = `Règle : <b>${esc(r.perso ? "intervalle personnalisé" : r.regle)}</b> — ${esc(revRuleText(r))}${r.commercial ? " (usage commercial)" : ""}, au premier seuil atteint.
+      ${!r.perso && r.note ? `<br><span class="text-slate-500">${esc(r.note)}</span>` : ""}
+      <br><span class="${col} font-bold">${r.etat === "depassee" ? "⛔ Révision dépassée" : r.etat === "bientot" ? "⚠️ Révision bientôt" : "✅ Prochaine révision"} : ${esc(revDueText(r) || "—")}</span>
+      ${r.sansDate ? `<br><span class="text-amber-600">Indiquez la date de mise en service ou de dernière révision pour suivre l'échéance en mois.</span>` : ""}
+      <br><span class="text-slate-400">Laissez les intervalles vides pour appliquer la règle constructeur (valeurs grisées).</span>`;
+    previewValuation(true);
+  }
+  function previewValuation(fromRev) {
+    if (!fromRev && $("iRevision")) { previewRevision(); return; }
+    const it = draftItem();
+    const v = KT.valuation(it, adminData && adminData.settings);
+    if (!v) { $("iValuation").innerHTML = "Renseignez le prix d'achat pour obtenir le prix de l'heure de vol et le prix de vente conseillé."; return; }
+    $("iValuation").innerHTML = `Prix de l'heure de vol : <b>${euro(v.heure, 2)} HT</b>${v.heureAuto ? ` = amortissement ${euro(v.heureAmort, 2)} (${euro(v.achat)} ÷ ${v.dureeVie} h)${v.revH ? ` + révisions ${euro(v.heureRev, 2)} (${euro(v.coutRev)} ÷ ${v.revH} h)` : " (intervalle sans heures : révisions non comptées)"} — saisissez un prix pour le remplacer` : " (saisi)"}<br>
+      ${v.coutRevisions ? `Révisions déjà payées : ${euro(v.coutRevisions, 2)} HT<br>` : ""}
+      Usure : ${Number(it.heures || 0).toLocaleString("fr-FR")} h × ${euro(v.heure, 2)} = ${euro(v.usure)} HT<br>
+      Valeur restante : ${euro(Math.max(v.plancher, v.achat - v.usure))} HT${v.auPlancher ? ` (valeur minimum ${euro(v.plancher)} HT atteinte)` : v.heuresRestantes !== null ? ` — encore ≈ ${v.heuresRestantes} h avant la valeur minimum` : ""}<br>
+      <b class="text-green-800">Prix de vente conseillé : ${euro(v.venteTTC)} TTC</b> <span class="text-slate-500">(soit ${euro(v.venteHT, 2)} HT, TVA ${String(v.tva).replace(".", ",")} %)</span>`;
+  }
+  function renderRevTable() {
+    const row = (t, r) => `<tr class="border-t border-slate-100 align-top"><td class="py-1 pr-2 whitespace-nowrap">${t === "Voile" ? "🪂" : "🪑"} <b>${esc(r.nom)}</b></td>
+      <td class="py-1 pr-2 whitespace-nowrap">${esc(revRuleText(r))}${r.comMois || r.comH ? `<br><span class="text-amber-700">commercial : ${esc([r.comMois ? r.comMois + " mois" : "", r.comH ? r.comH + " h" : ""].filter(Boolean).join(" / "))}</span>` : ""}</td>
+      <td class="py-1 text-slate-500">${esc(r.note || "")}<br><span class="text-slate-400 text-[10px]">Source : ${esc(r.source || "")}</span></td></tr>`;
+    const rows = ["Voile", "Sellette"].map(t => KT.REVISIONS[t].map(r => row(t, r)).join("") + row(t, KT.REVISIONS.defaut[t])).join("");
+    $("revTable").innerHTML = `<p class="font-bold text-slate-600 mb-1">Tableau des intervalles constructeurs</p>
+      <table class="w-full text-[11px]"><thead><tr class="text-left text-slate-500"><th class="pb-1">Marque</th><th class="pb-1">Intervalle</th><th class="pb-1">Précisions</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="text-[10px] text-slate-400 mt-1">Relevé dans les manuels et pages SAV des fabricants (décembre 2026). Le manuel de chaque modèle fait foi : en cas de différence, saisissez l'intervalle du manuel sur la fiche du matériel.</p>`;
+  }
+  async function saveRevisionSettings() {
+    const r = await call({ action: "saveSettings", settings: { usageCommercial: $("rvCommercial").checked, coutRevisionVoile: $("rvCoutVoile").value, coutRevisionSellette: $("rvCoutSellette").value } }, "Réglages des révisions enregistrés.");
+    if (r && r.ok) refresh();
+  }
+  async function saveRentab() {
+    const r = await call({ action: "saveSettings", settings: { tauxTva: $("rTva").value, dureeVieVoile: $("rVieVoile").value, dureeVieSellette: $("rVieSellette").value, valeurResiduelleMin: $("rPlancher").value } }, "Paramètres de rentabilité enregistrés.");
+    if (r && r.ok) refresh();
+  }
+
   let editingItemId = null;
-  function toggleItemFields() { const v = $("iType").value === "Voile"; document.querySelectorAll("#itemModal [data-voile]").forEach(el => { el.hidden = !v; }); }
+  function toggleItemFields() { if ($("iValuation")) previewValuation(); const v = $("iType").value === "Voile"; document.querySelectorAll("#itemModal [data-voile]").forEach(el => { el.hidden = !v; }); }
   function openItemModal(id) {
     const it = id ? adminData.items.find(i => i.id === id) : null;
     editingItemId = it ? it.id : null;
@@ -1767,11 +2137,18 @@ var KT = (function () {
     $("iCouleur").value = it ? it.couleur : ""; $("iSn").value = it ? it.sn : ""; $("iHomol").value = it ? (it.homologation || "") : "";
     $("iPtvMin").value = it ? it.ptvMin : ""; $("iPtvMax").value = it ? it.ptvMax : "";
     $("iHeures").value = it ? it.heures : 0; $("iVols").value = it ? it.vols : 0; $("iRemarque").value = it ? (it.remarque || "") : "";
-    toggleItemFields(); openModal("itemModal");
+    $("iMiseService").value = it ? (it.dateMiseService || "") : new Date().toISOString().slice(0, 10);
+    $("iDateRev").value = it ? (it.dateRevision || "") : ""; $("iHeuresRev").value = it && it.dateRevision ? (it.heuresRevision || 0) : ""; $("iVolsRev").value = it && it.dateRevision ? (it.volsRevision || 0) : "";
+    $("iRevMois").value = it ? (it.revIntervalMois || "") : ""; $("iRevH").value = it ? (it.revIntervalH || "") : ""; $("iRevVols").value = it ? (it.revIntervalVols || "") : "";
+    $("iPrixAchat").value = it ? (it.prixAchat || "") : ""; $("iPrixHeure").value = it ? (it.prixHeure || "") : "";
+    toggleItemFields(); previewValuation(); openModal("itemModal");
   }
   async function saveItem() {
     const item = { id: editingItemId || "", type: $("iType").value, marque: $("iMarque").value, modele: $("iModele").value, taille: $("iTaille").value, couleur: $("iCouleur").value,
-      sn: $("iSn").value, homologation: $("iHomol").value, ptvMin: $("iPtvMin").value, ptvMax: $("iPtvMax").value, heures: $("iHeures").value, vols: $("iVols").value, remarque: $("iRemarque").value };
+      sn: $("iSn").value, homologation: $("iHomol").value, ptvMin: $("iPtvMin").value, ptvMax: $("iPtvMax").value, heures: $("iHeures").value, vols: $("iVols").value, remarque: $("iRemarque").value,
+      prixAchat: $("iPrixAchat").value, prixHeure: $("iPrixHeure").value,
+      dateMiseService: $("iMiseService").value, dateRevision: $("iDateRev").value, heuresRevision: $("iHeuresRev").value, volsRevision: $("iVolsRev").value,
+      revIntervalMois: $("iRevMois").value, revIntervalH: $("iRevH").value, revIntervalVols: $("iRevVols").value };
     const r = await call({ action: "saveItem", item }, editingItemId ? "Matériel modifié." : "Matériel ajouté.");
     if (r && r.ok) { closeModal("itemModal"); refresh(); }
   }
@@ -1808,6 +2185,9 @@ var KT = (function () {
     if (!adminData) return;
     const s = adminData.settings;
     $("sAppName").value = s.appName || ""; previewBranding();
+    $("rvCommercial").checked = s.usageCommercial === "true"; $("rvCoutVoile").value = s.coutRevisionVoile; $("rvCoutSellette").value = s.coutRevisionSellette;
+    renderRevTable();
+    $("rTva").value = s.tauxTva; $("rVieVoile").value = s.dureeVieVoile; $("rVieSellette").value = s.dureeVieSellette; $("rPlancher").value = s.valeurResiduelleMin;
     $("sDuree").value = s.dureeHeures; $("sEmailRef").value = s.emailReference || ""; $("sGarderNom").checked = s.garderNomHistorique === "true";
     $("sContrat").value = s.contrat || "";
     $("gResp").value = s.rgpdResponsable || ""; $("gAdresse").value = s.rgpdAdresse || ""; $("gSiren").value = s.rgpdSiren || "";
@@ -1832,7 +2212,7 @@ var KT = (function () {
   }
   function switchTab(t) {
     currentTab = t;
-    ["tests", "materiel", "historique", "reglages"].forEach(x => {
+    ["tests", "alertes", "materiel", "historique", "reglages"].forEach(x => {
       show("page-" + x, x === t);
       $("tab-" + x).className = "py-2 px-3 font-bold text-sm whitespace-nowrap " + (x === t ? "tab-on" : "tab-off");
     });
@@ -1958,6 +2338,7 @@ var KT = (function () {
   function openItem(id) {
     const it = items.find(i => i.id === id);
     if (!it) { showNotice("Matériel introuvable", "Ce QR code ne correspond à aucun matériel de la base (matériel supprimé ?)."); return; }
+    if (it.statut === "Disponible" && revDue(it) && !(session && view === "admin")) { showNotice("Révision à faire", "Ce matériel a dépassé son intervalle de révision constructeur : il ne peut pas être prêté pour l'instant. Adressez-vous au personnel."); return; }
     if (it.statut === "Indisponible") { showNotice("Matériel indisponible", "Ce matériel est momentanément indisponible (contrôle, réparation…). Adressez-vous au personnel."); return; }
     const asAdmin = !!session && view === "admin";
     if (it.statut === "En test") { openReturn(id, asAdmin); return; }
@@ -2011,7 +2392,7 @@ var KT = (function () {
   }
 
   /* ============================ DÉMARRAGE ============================ */
-  document.addEventListener("keydown", e => { if (e.key === "Escape") ["loginModal", "startModal", "returnModal", "itemModal", "contractModal", "qrModal", "noticeModal", "privacyModal", "legalModal", "exportModal"].forEach(closeModal); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") ["revisionModal", "loginModal", "startModal", "returnModal", "itemModal", "contractModal", "qrModal", "noticeModal", "privacyModal", "legalModal", "exportModal"].forEach(closeModal); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastRefresh > 15000 && !userIsInteracting()) refresh(); });
   setInterval(() => { if (!document.hidden && !busy && !userIsInteracting()) refresh(); }, 30000);
   setInterval(() => { if (!document.hidden && session && adminData) renderTests(); }, 60000);   // badges « en retard » à jour
