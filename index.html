@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+<!--
+  Logiciel KebLoc © 2026 — Tous droits réservés.
+  Toute reproduction, modification, diffusion ou revente, totale ou partielle, sans l'accord écrit de l'auteur est interdite
+  (Code de la propriété intellectuelle, art. L.122-4 et L.335-2).
+-->
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
@@ -19,26 +24,40 @@
   <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&family=Exo+2:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     [hidden] { display: none !important; }
-    body, input, select, textarea, button { font-family: 'Urbanist', ui-sans-serif, system-ui, -apple-system, sans-serif; }
-    h1, h2, h3 { font-family: 'Exo 2', 'Urbanist', ui-sans-serif, system-ui, sans-serif; font-weight: 700; }
-    /* Code couleur commercial Sky Paragliders (sky-cz.com) : bleu #009DE2, orange #FB9B05, anthracite #292928, gris #545453 */
-    .bg-green-50 { background-color: #E6F6FD !important; } .bg-green-100 { background-color: #CCEDFB !important; }
-    .bg-green-600 { background-color: #0090D0 !important; } .bg-green-700 { background-color: #007DB5 !important; }
-    .bg-green-800 { background-color: #009DE2 !important; } .bg-green-950 { background-color: #292928 !important; }
-    .border-green-200 { border-color: #99DBF6 !important; } .border-green-300 { border-color: #66C9F1 !important; }
-    .border-green-700 { border-color: #007DB5 !important; }
-    .text-green-700 { color: #007DB5 !important; } .text-green-800 { color: #009DE2 !important; } .text-green-900 { color: #292928 !important; } .text-green-950 { color: #292928 !important; }
-    .hover\:bg-green-50:hover { background-color: #E6F6FD !important; } .hover\:bg-green-800:hover { background-color: #006A99 !important; } .hover\:bg-green-900:hover { background-color: #454543 !important; }
-    /* Boutons d'action principaux et boutons jaunes → orange Sky (texte anthracite pour rester lisible) */
-    .bg-emerald-600, .bg-yellow-400 { background-color: #FB9B05 !important; color: #292928 !important; }
-    .hover\:bg-emerald-700:hover { background-color: #E08900 !important; }
-    .text-slate-800 { color: #292928 !important; }
-    .sky-name { color: #009DE2; font-style: italic; font-weight: 800; letter-spacing: .01em; }
-    button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #009DE2; outline-offset: 2px; }
+    /* Apparence : toutes les couleurs passent par ces variables, modifiables dans Réglages › Apparence.
+       Valeurs par défaut = code couleur commercial Sky Paragliders (bleu #009DE2, orange #FB9B05, anthracite #292928). */
+    :root {
+      --p: #009DE2; --p50: #E6F6FD; --p100: #CCEDFB; --p200: #99DBF6; --p300: #66C9F1; --p600: #0090D0; --p700: #007DB5; --p800: #006A99; --pText: #FFFFFF;
+      --a: #FB9B05; --aHover: #E08900; --aText: #292928;
+      --d: #292928; --dHover: #454543; --dText: #FFFFFF;
+      --hBg: #FFFFFF; --hText: #292928; --title: #009DE2; --page: #F1F5F9;
+      --r: 1; --fTitle: 'Exo 2'; --fBody: 'Urbanist'; --nameStyle: italic;
+    }
+    body, input, select, textarea, button { font-family: var(--fBody), ui-sans-serif, system-ui, -apple-system, sans-serif; }
+    h1, h2, h3 { font-family: var(--fTitle), var(--fBody), ui-sans-serif, system-ui, sans-serif; font-weight: 700; }
+    body.bg-slate-100 { background-color: var(--page) !important; }
+    .text-slate-800 { color: var(--d) !important; }
+    .bg-green-50 { background-color: var(--p50) !important; } .bg-green-100 { background-color: var(--p100) !important; }
+    .bg-green-600 { background-color: var(--p600) !important; color: var(--pText) !important; }
+    .bg-green-700 { background-color: var(--p700) !important; color: var(--pText) !important; }
+    .bg-green-800 { background-color: var(--p) !important; color: var(--pText) !important; }
+    .bg-green-950 { background-color: var(--d) !important; color: var(--dText) !important; }
+    .border-green-200 { border-color: var(--p200) !important; } .border-green-300 { border-color: var(--p300) !important; } .border-green-700 { border-color: var(--p700) !important; }
+    .text-green-700 { color: var(--p700) !important; } .text-green-800 { color: var(--p) !important; } .text-green-900, .text-green-950 { color: var(--d) !important; }
+    .hover\:bg-green-50:hover { background-color: var(--p50) !important; } .hover\:bg-green-800:hover { background-color: var(--p800) !important; } .hover\:bg-green-900:hover { background-color: var(--dHover) !important; }
+    .bg-emerald-600, .bg-yellow-400 { background-color: var(--a) !important; color: var(--aText) !important; }
+    .hover\:bg-emerald-700:hover { background-color: var(--aHover) !important; }
+    .rounded { border-radius: calc(.25rem * var(--r)) !important; } .rounded-lg { border-radius: calc(.5rem * var(--r)) !important; } .rounded-xl { border-radius: calc(.75rem * var(--r)) !important; }
+    .app-header { background: var(--hBg); color: var(--hText); border-bottom: 4px solid var(--a); }
+    .app-header .bg-green-950 { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dText) 40%, transparent); }
+    .sky-name { color: var(--title); font-style: var(--nameStyle); font-weight: 800; letter-spacing: .01em; }
+    .tab-on { color: var(--p); border-bottom: 3px solid var(--a); }
+    .tab-off { color: #94a3b8; border-bottom: 3px solid transparent; }
+    .preset-btn { border: 2px solid transparent; } .preset-btn.on { border-color: var(--d); }
+    button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--p); outline-offset: 2px; }
+    .legal h4 { font-weight: 700; margin-top: .8rem; color: var(--d); } .legal p, .legal li { margin-top: .25rem; } .legal ul { list-style: disc; padding-left: 1.1rem; }
     html { -webkit-text-size-adjust: 100%; }
     body { touch-action: manipulation; -webkit-tap-highlight-color: rgba(0,157,226,.15); }
-    .tab-on { color: #009DE2; border-bottom: 3px solid #FB9B05; }
-    .tab-off { color: #94a3b8; border-bottom: 2px solid transparent; }
     .modal > div { max-height: 92vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
     @media (pointer: coarse) { button, select { min-height: 40px; } input[type="checkbox"] { width: 20px; height: 20px; } }
     @media (max-width: 640px) { input, select, textarea { font-size: 16px !important; } }
@@ -50,6 +69,7 @@
       body.qr-printing > *:not(#qrPrintArea) { display: none !important; }
       body.qr-printing #qrPrintArea { display: block !important; }
       body.qr-printing { background: #fff !important; }
+      .doc-print { font-family: Arial, sans-serif; font-size: 10pt; color: #000; } .doc-print h2 { font-size: 15pt; margin-bottom: 4mm; } .doc-print h4 { font-size: 11pt; font-weight: bold; margin-top: 4mm; } .doc-print td { border: 0.2mm solid #999; padding: 1.5mm; vertical-align: top; } .doc-print table { border-collapse: collapse; width: 100%; }
     }
     .qr-page { width: 194mm; height: 280mm; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(6, 1fr); break-after: page; page-break-after: always; }
     .qr-page:last-child { break-after: auto; page-break-after: auto; }
@@ -67,12 +87,12 @@
 <body class="bg-slate-100 text-slate-800 min-h-screen pb-12">
 
   <!-- EN-TÊTE : logo et nom modifiables dans Réglages › Identité -->
-  <header class="bg-white shadow-md px-4 py-3 sticky top-0 z-40" style="border-bottom: 4px solid #FB9B05; color:#292928; padding-top: calc(.75rem + env(safe-area-inset-top, 0px));">
+  <header class="app-header shadow-md px-4 py-3 sticky top-0 z-40" style="padding-top: calc(.75rem + env(safe-area-inset-top, 0px));">
     <div class="max-w-3xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
       <h1 class="flex items-center gap-2 text-lg tracking-wide min-w-0">
         <span id="appLogoWrap" class="inline-flex items-center shrink-0"><img id="appLogo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEYAAABGCAYAAABxLuKEAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAdI0lEQVR4nL2ceXwc1ZXvv7e2XrW2FkuWZEveZIOMMQZsMJj9GciYSQCTEJLAm5cJzJt5AZIMyUwI+SSQ8PkwTBLCloVntiQsLyGQNxgwMDZbjDHegjeEN8my9pZa6r2r7n1/lJZWq1sSDHnn86lPV9Vd6pzfPffcc86taqGU4v8HKaVwHAfDME4GlgH79u7dm9y1a+cFra2tp8RiseL29nbb5/NJr9drDw9HB5uaGnubmpr2mKb1UWNj40erVq2yHcdh3759RKNRqqqqGB4epqGhgYGBASzLIhwO4/P5qKqqoqenG03TCQT87N69h1AoxBlnnIHjONPya/w1wZBSIqVsUEqdJwT/zTDMs4C5Gzdu5PHHH+P999+nt7ePZDKBaRqUlpZh2za2bWNZHl56aSPBYBCPx0Nt7ewTCxcueGfx4sV/rq2tfemkk07eN3/+fA4dOjwG/KdJfxVgHMcxHMf5PPAlTRMX6bqmaZoOwC233MzDDz+MEBr19XU0NDSgaaKgYI7jIKXiyJHDtTt2vH+VpmlXhUKhe08+uWXrmjXnPr169erfzpvX1OPxeAiHw58aQJ8qMLZtB5VS/wh8Tdf1ubquTyi/8cav8Ytf/JIlS5rxen1jKj2VLLquo+tQWlpKWVkZSikymQx//vOfV27atGnlggXzf7x27aWPf+Yzn/n56tWrP9A0jaGhof+yLOLTQNhxHBzH+bYQ4hZd16s0TRspUYAA4OWXX2Lt2ktpaTkZXdcnjKwQYgSc6XgRY3WEEIBgaChCR0cH1dXVXHnllY+uX3/Nv65cufJEKpXio49asSzPJ7Ix2rQ1piB39NIrpJS7DcP4sWmaVZo2yvxEIR988CGKi4swDGOShrggzWSAxusopVBKUVRUxJIlS/D5vDzwwAPXf+lL17U+9NBDN3s8HubObURK+Ymm1ycGxnEcMpnMXUJo75mmudTVklwGXG1566032bTpFebOnYuUMwFB5JznXk8kKSVer5+TT24hk8n4b7nl5p9cccW6tw8ePNi8aNEiPB7PjLQkmz4RMLZtN0vp7DRN818MwyC/oK4AjuPws5/9DMMwyLU5+eq7pLLu5QJZ6Bwcx6a8vJzm5mZef/0/z7riiiv233///TdXVFQSCoWwbXuGEn4CYN566+3PdXQc32ua1jJ3no8ylwuOe93d3cnmzZuZPXv2NNqS7/7H0Sy3rpQSgIULF6JpGrfccvNPbr/99ke8Xg8VFRXT9DdOHwuYRx555Nr777/v99XVs7RsZvIz6lJ5eQWrVq3iwIGDJJNJhBBjhnPmVKhuYeAcxyYUKmfRokXce++//ffbbrvt2dmz62b+xJkappdffvnza9eu/d27727ljDPOnIKpbC1yBQqHw9x8881s2vQKkUgEKSWapo0AlNO6wD2XTzF2bRgGJSXF+P1+LMuDENnL/sQVz7ZtWltb+eIXr3vpV7/61aWapk1rc2YEzK5du9aeeuqpGy+9dC0vvrhx0sNzumSyjXAF2r9/Hzt27ODYsTaUkgihja1I7irDyDkoJXOu3XpCCJLJFP39fezbt5+OjuP09fXh8Xipra3F47EmCT0K9t69e7n88sv/8Nxzf7wSpvaWpwWmo+P48hUrVrzf1dXN5s2bWbNmzRSgFAJm9PzTpWh0mCNHjvLOO2+zadOrbNmymWQyybx589A0bczegAuO40g++OAvfOc73/nlXXf96GswBTij/kC+I5FIVJx22vIIoC6//DI1TjLryL2eyfHXoTfe2KKuuWa98no9atGihWr58lPVKacsHTuWLVumlixZogC1YcOGb04l+5TG94Ybbnh7586dxVVVlVRVVeWUflwDOmE4co7c++T85qszuf0555zLU089zV13/Yj29vYxYz/Kq1ISj8eiqamRm2668Z733tt2QSEOCwLzyCO//slTTz21sKWlhbKyMjZv3kJvb+9IabZ/8UlDCpH1W8hXmcqfydfeLb/11lu57bZvc+TIEcZdivHlvKysDJ/Py4033vh8Qe5UnjkWDoebWlpOPmSaJuXl5QghOHz4MKtXn83vf/8clmXl6WrcyI6fT/WbLWAhmzSVgSdP+URjv3LlmXR2dlJWVjapT13X2blzJ/fcc8993/jGN7+e+wRtNP+RyWTGPMPvf/+Ox3p7ewmFQkgpcRyHpqYm3nzzLS688AKefPIJurq6CjCbfT7V7+hR2JOdmrIHIn/7iy++hL6+vqxnjpdLKZk3bx533333/2pt/XA+QCwWHTsmpB0Mw2DXrp0XbdiwYfWCBQsmLHtSSubPn09r60fcdNNNNDU1cdppK6iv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" alt="" class="h-9 w-auto max-w-[170px] object-contain"></span>
         <span id="appNameLabel" class="truncate sky-name">Sky Paragliders Test France</span>
-        <span id="appVersionBadge" class="text-[10px] font-bold bg-green-950 px-1.5 py-0.5 rounded self-center" style="color:#FB9B05"></span>
+        <span id="appVersionBadge" class="text-[10px] font-bold bg-green-950 px-1.5 py-0.5 rounded self-center" style="color:var(--a) !important"></span>
       </h1>
       <div class="flex items-center gap-2 flex-wrap justify-center text-[11px]">
         <span id="syncStatus" class="bg-green-700 text-white px-2 py-1 rounded">🔄 …</span>
@@ -139,7 +159,7 @@
           <input type="checkbox" id="cContrat" class="mt-0.5">
           <span>J'ai lu et j'accepte le <button type="button" onclick="openContract()" class="underline font-bold text-green-700">contrat de prêt</button> <span class="text-rose-600">*</span></span>
         </label>
-        <p class="text-[11px] text-slate-500">🔒 Vos coordonnées servent uniquement au suivi de ce test : elles sont <b>supprimées automatiquement</b> dès que tout le matériel est rendu.</p>
+        <p class="text-[11px] text-slate-500">🔒 Vos coordonnées servent uniquement au suivi de ce test : elles sont <b>supprimées automatiquement</b> dès que tout le matériel est rendu. <button type="button" onclick="openPrivacy()" class="underline font-bold text-green-700">Vos données et vos droits</button></p>
         <button id="cSubmit" onclick="submitClientTest()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-lg text-sm shadow">✅ Démarrer le test</button>
       </div>
 
@@ -186,17 +206,76 @@
             <input type="text" id="sAppName" maxlength="40" oninput="previewBranding()" class="w-full p-2 border border-slate-300 rounded text-sm mt-1"></label>
           <div>
             <p class="font-bold text-slate-600 mb-1">Aperçu</p>
-            <div class="bg-white rounded-lg p-3 flex items-center gap-2" style="border:1px solid #e2e8f0;border-bottom:4px solid #FB9B05">
+            <div class="app-header rounded-lg p-3 flex items-center gap-2" style="border-top:1px solid #e2e8f0">
               <span id="sLogoPreviewWrap" class="inline-flex items-center"><img id="sLogoPreview" alt="" class="h-9 w-auto max-w-[170px] object-contain"></span>
-              <span id="sNamePreview" class="text-lg sky-name" style="font-family:'Exo 2',sans-serif"></span>
+              <span id="sNamePreview" class="text-lg sky-name" style="font-family:var(--fTitle),sans-serif"></span>
             </div>
           </div>
           <div class="flex flex-wrap gap-2">
             <label class="px-3 py-2 border border-slate-300 rounded cursor-pointer hover:bg-slate-50 font-bold">📁 Choisir un logo<input type="file" accept="image/*" hidden onchange="importLogo(this)"></label>
             <button onclick="resetLogo()" class="px-3 py-2 border border-slate-300 rounded hover:bg-slate-50">↩ Logo d'origine</button>
           </div>
-          <p class="text-[11px] text-slate-400">PNG ou JPG ; l'image est réduite automatiquement. Un logo sur fond transparent est idéal (la barre du haut est blanche).</p>
+          <p class="text-[11px] text-slate-400">PNG ou JPG ; l'image est réduite automatiquement. Un logo sur fond transparent est idéal : il s\'adapte à la couleur de la barre du haut.</p>
           <button onclick="saveIdentity()" class="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-2 rounded">Enregistrer le nom et le logo</button>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+          <h3 class="text-sm">🎨 Apparence</h3>
+          <p class="text-[11px] text-slate-500">Changez les couleurs, les polices et les arrondis : l'aperçu s'applique tout de suite à tout l'écran. Rien n'est enregistré tant que vous n'avez pas cliqué sur « Enregistrer l'apparence » ; l'apparence enregistrée s'applique alors à tous les appareils.</p>
+          <div>
+            <p class="font-bold text-slate-600 mb-1">Thèmes prêts à l'emploi</p>
+            <div id="themePresets" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="themeColors"></div>
+          <p id="themeWarn" hidden class="text-amber-700 font-bold"></p>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block"><span class="font-bold text-slate-600">Police des titres</span><select id="thFontTitle" onchange="themeInput()" class="w-full p-2 border border-slate-300 rounded mt-1"></select></label>
+            <label class="block"><span class="font-bold text-slate-600">Police du texte</span><select id="thFontBody" onchange="themeInput()" class="w-full p-2 border border-slate-300 rounded mt-1"></select></label>
+            <label class="block"><span class="font-bold text-slate-600">Coins</span><select id="thRadius" onchange="themeInput()" class="w-full p-2 border border-slate-300 rounded mt-1">
+              <option value="0">Carrés</option><option value="1">Arrondis</option><option value="2">Très arrondis</option></select></label>
+            <label class="flex items-center gap-2 mt-5"><input type="checkbox" id="thItalic" onchange="themeInput()"> Nom de l'appli en italique</label>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="cancelTheme()" class="py-2 border border-slate-300 rounded hover:bg-slate-50">↩ Annuler l'aperçu</button>
+            <button onclick="saveTheme()" class="bg-green-700 hover:bg-green-800 text-white font-bold py-2 rounded">Enregistrer l'apparence</button>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+          <h3 class="text-sm">🛡️ Données personnelles (RGPD / CNIL)</h3>
+          <p class="text-[11px] text-slate-500">Ces informations alimentent la page « Vos données et vos droits » montrée aux clients, le pied des e-mails et la fiche du registre des traitements. La structure (et non l'auteur du logiciel) est responsable du traitement.</p>
+          <label class="block"><span class="font-bold text-slate-600">Responsable du traitement (raison sociale)</span>
+            <input type="text" id="gResp" maxlength="120" placeholder="ex : SAS Mon École de Parapente" class="w-full p-2 border border-slate-300 rounded mt-1"></label>
+          <label class="block"><span class="font-bold text-slate-600">Adresse postale</span>
+            <input type="text" id="gAdresse" maxlength="250" class="w-full p-2 border border-slate-300 rounded mt-1"></label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block"><span class="font-bold text-slate-600">SIREN / SIRET</span><input type="text" id="gSiren" inputmode="numeric" class="w-full p-2 border border-slate-300 rounded mt-1"></label>
+            <label class="block"><span class="font-bold text-slate-600">E-mail pour exercer ses droits</span><input type="email" id="gEmail" class="w-full p-2 border border-slate-300 rounded mt-1"></label>
+          </div>
+          <label class="block"><span class="font-bold text-slate-600">Conservation de l'historique des tests</span>
+            <select id="gConserv" class="w-full p-2 border border-slate-300 rounded mt-1">
+              <option value="0">Effacé au retour du matériel (recommandé)</option>
+              <option value="6">6 mois</option><option value="12">12 mois</option><option value="24">24 mois</option><option value="36">36 mois</option>
+            </select>
+            <span class="text-[11px] text-slate-400">« Au retour du matériel » : à la restitution, la fiche client ET les lignes du test (début, restitution) sont effacées. Les heures et vols restent cumulés sur la fiche du matériel, et une remarque de retour (dommage…) y est recopiée, sans nom.</span></label>
+          <button onclick="saveRgpd()" class="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-2 rounded">Enregistrer</button>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="openPrivacy()" class="py-2 border border-slate-300 rounded hover:bg-slate-50 font-bold">👁 Information clients</button>
+            <button onclick="printRegistre()" class="py-2 border border-slate-300 rounded hover:bg-slate-50 font-bold">🖨️ Fiche registre</button>
+          </div>
+          <div class="border-t border-slate-100 pt-3 space-y-2">
+            <p class="font-bold text-slate-600">Demande d'une personne (accès, effacement)</p>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="email" id="gReqEmail" placeholder="E-mail de la personne *" class="p-2 border border-slate-300 rounded">
+              <input type="text" id="gReqNom" placeholder="Nom (pour l'historique)" class="p-2 border border-slate-300 rounded">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="rgpdExport()" class="py-2 border border-slate-300 rounded hover:bg-slate-50 font-bold">📤 Exporter ses données</button>
+              <button onclick="rgpdErase()" class="py-2 border border-rose-300 text-rose-600 rounded hover:bg-rose-50 font-bold">🗑 Effacer ses données</button>
+            </div>
+            <p class="text-[11px] text-slate-400">Vous devez répondre dans un délai d'un mois. Chaque demande traitée est tracée (sans données personnelles) dans l'historique.</p>
+            <button onclick="anonymizeAll()" class="w-full py-2 border border-slate-300 rounded hover:bg-slate-50">Anonymiser tout l'historique maintenant</button>
+          </div>
         </div>
 
         <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
@@ -206,7 +285,7 @@
           <label class="block"><span class="font-bold text-slate-600">E-mail de référence (copie « trace » de chaque test et restitution, alertes de retard)</span>
             <input type="email" id="sEmailRef" placeholder="contact@structure.fr" class="w-full p-2 border border-slate-300 rounded mt-1"></label>
           <label class="flex items-start gap-2"><input type="checkbox" id="sGarderNom" class="mt-0.5">
-            <span>Garder le nom du client dans l'historique. <span class="text-slate-400">Décoché (recommandé) : l'historique n'indique que « Client (anonymisé) » ; seules les heures, les vols et les remarques sont conservés.</span></span></label>
+            <span>Garder le nom du client dans l'historique. <span class="text-slate-400">Décoché (recommandé) : l'historique n'indique que « Client (anonymisé) » ; seules les heures, les vols et les remarques sont conservés. Sans effet si l'historique des tests est effacé au retour du matériel (réglage par défaut, section Données personnelles).</span></span></label>
           <button onclick="saveTestSettings()" class="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-2 rounded">Enregistrer</button>
         </div>
 
@@ -396,6 +475,38 @@
     </div>
   </div>
 
+  <footer class="max-w-3xl mx-auto px-4 pt-6 pb-2 text-center text-[11px] text-slate-500 space-y-1">
+    <p><button type="button" onclick="openPrivacy()" class="underline">Données personnelles</button> · <button type="button" onclick="openLegal()" class="underline">Mentions légales</button> · <button type="button" onclick="openContract()" class="underline">Contrat de prêt</button></p>
+    <p id="copyrightLine"></p>
+  </footer>
+
+  <div id="privacyModal" hidden class="modal fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onclick="backdropClose(event,'privacyModal')">
+    <div class="bg-white w-full max-w-lg rounded-xl p-5 space-y-3 shadow-xl">
+      <h3 class="text-lg">🔒 Vos données personnelles et vos droits</h3>
+      <div id="privacyText" class="legal text-xs text-slate-600"></div>
+      <button onclick="closeModal('privacyModal')" class="w-full px-4 py-2 bg-green-700 text-white font-bold rounded text-xs">Fermer</button>
+    </div>
+  </div>
+  <div id="legalModal" hidden class="modal fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onclick="backdropClose(event,'legalModal')">
+    <div class="bg-white w-full max-w-lg rounded-xl p-5 space-y-3 shadow-xl">
+      <h3 class="text-lg">⚖️ Mentions légales</h3>
+      <div id="legalText" class="legal text-xs text-slate-600"></div>
+      <button onclick="closeModal('legalModal')" class="w-full px-4 py-2 bg-green-700 text-white font-bold rounded text-xs">Fermer</button>
+    </div>
+  </div>
+  <div id="exportModal" hidden class="modal fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onclick="backdropClose(event,'exportModal')">
+    <div class="bg-white w-full max-w-lg rounded-xl p-5 space-y-3 shadow-xl text-xs">
+      <h3 class="text-lg">📤 Données de la personne</h3>
+      <pre id="exportText" class="bg-slate-50 border border-slate-200 rounded p-2 max-h-80 overflow-auto whitespace-pre-wrap text-[11px]"></pre>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="copyExport()" class="py-2 border border-slate-300 rounded font-bold">📋 Copier</button>
+        <button onclick="downloadExport()" class="py-2 bg-green-700 text-white rounded font-bold">⬇ Télécharger (.json)</button>
+      </div>
+      <p class="text-[11px] text-slate-400">Transmettez ce fichier à la personne qui en a fait la demande.</p>
+      <button onclick="closeModal('exportModal')" class="w-full px-4 py-2 border border-slate-300 rounded">Fermer</button>
+    </div>
+  </div>
+
   <div id="toast" hidden class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[90] px-4 py-2 rounded-lg text-sm font-bold shadow-lg max-w-[92vw] text-center"></div>
   <div id="qrPrintArea" aria-hidden="true"></div>
 
@@ -406,8 +517,8 @@
   /* ================================================================== */
   // ⬇️ Collez ici l'URL de l'application Web Apps Script (se termine par /exec).
   //    Laissée vide, l'application fonctionne en MODE DÉMO (données sur cet appareil).
-  const SCRIPT_URL = "";
-  const APP_VERSION = "1.01";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxPnxd1aWNjWQ_G7qQT8NLyIpgTkJyILIeV7sCtBZ8wNSQX2ekpT1oXDdjN6WUcb2aSLA/exec";
+  const APP_VERSION = "1.05";
 
   const DEFAULT_LOGO = document.getElementById("appLogo").getAttribute("src");
   const DEFAULT_ICON = document.getElementById("favicon").getAttribute("href");
@@ -446,16 +557,33 @@ var KT = (function () {
     "Le pilote déclare disposer des compétences nécessaires et voler sous sa propre responsabilité.\n\n" +
     "Données personnelles : vos coordonnées ne servent qu'au suivi de ce test. Elles sont supprimées automatiquement de notre base dès que tout le matériel est rendu.";
 
+  // Mention de propriété du logiciel : affichée dans l'application, les e-mails et le serveur.
+  // Elle n'est pas modifiable depuis les Réglages.
+  var COPYRIGHT = "© 2026 KebLoc — Tous droits réservés";
+  var COPYRIGHT_LONG = "Logiciel KebLoc © 2026. Tous droits réservés. Toute reproduction, modification, diffusion ou revente, totale ou partielle, sans l'accord écrit de l'auteur est interdite (Code de la propriété intellectuelle, art. L.122-4 et L.335-2).";
+
+  // Apparence par défaut (code couleur Sky Paragliders) et polices proposées.
+  var DEFAULT_THEME = { primary: "#009DE2", accent: "#FB9B05", dark: "#292928", headerBg: "#FFFFFF", titleColor: "#009DE2", pageBg: "#F1F5F9", fontTitle: "Exo 2", fontBody: "Urbanist", radius: "1", italic: true };
+  var THEME_COLORS = ["primary", "accent", "dark", "headerBg", "titleColor", "pageBg"];
+  var THEME_FONTS = ["Urbanist", "Exo 2", "Baloo 2", "Montserrat", "Poppins", "Roboto", "Open Sans", "Lato", "Nunito", "Oswald", "Raleway", "Titillium Web"];
+
   var DEFAULT_SETTINGS = {
     appName: "Sky Paragliders Test France",
     logo: "",                   // vide = logo d'origine intégré à l'application
     contrat: DEFAULT_CONTRACT,
     dureeHeures: "3",
     emailReference: "",
-    garderNomHistorique: "false"
+    garderNomHistorique: "false",
+    theme: "",                  // vide = apparence par défaut (DEFAULT_THEME)
+    // RGPD / CNIL : identité du responsable du traitement, affichée dans l'information des clients
+    rgpdResponsable: "",
+    rgpdAdresse: "",
+    rgpdSiren: "",
+    rgpdEmail: "",
+    conservationMois: "0"       // historique des tests : 0 = effacé au retour du matériel ; sinon durée en mois
   };
   // Réglages lisibles sans connexion (écran client).
-  var PUBLIC_SETTINGS = ["appName", "logo", "contrat", "dureeHeures"];
+  var PUBLIC_SETTINGS = ["appName", "logo", "contrat", "dureeHeures", "theme", "rgpdResponsable", "rgpdAdresse", "rgpdSiren", "rgpdEmail", "conservationMois", "garderNomHistorique"];
   var LOGO_MAX_CHARS = 48000;   // une cellule Google Sheets accepte 50 000 caractères
 
   /* ---------------------------- utilitaires ---------------------------- */
@@ -540,7 +668,53 @@ var KT = (function () {
     if (!to || !isEmail(to) || !ctx.mail) return false;
     try { ctx.mail(to, subject, body); return true; } catch (e) { return false; }
   }
-  function signature(db) { return "\n\n— " + getSetting(db, "appName"); }
+  function rgpdFooter(db) {
+    var resp = getSetting(db, "rgpdResponsable") || getSetting(db, "appName");
+    var mail = getSetting(db, "rgpdEmail") || getSetting(db, "emailReference");
+    return "\n\n---\nDonnées personnelles : " + resp + " traite vos nom, e-mail et téléphone uniquement pour gérer ce prêt d'essai (exécution du contrat). " +
+      "Elles sont supprimées automatiquement dès que tout le matériel est rendu. Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation et d'opposition" +
+      (mail ? " : écrivez à " + mail : "") + ". Vous pouvez aussi adresser une réclamation à la CNIL (www.cnil.fr).";
+  }
+  function signature(db) { return "\n\n— " + getSetting(db, "appName") + rgpdFooter(db) + "\n\n" + COPYRIGHT; }
+
+  // Apparence : on ne garde que des valeurs sûres (couleurs hexadécimales, polices de la liste).
+  function cleanTheme(t) {
+    if (typeof t === "string") { try { t = JSON.parse(t); } catch (e) { return null; } }
+    if (!t || typeof t !== "object") return null;
+    var out = {};
+    for (var i = 0; i < THEME_COLORS.length; i++) {
+      var k = THEME_COLORS[i], v = str(t[k] || DEFAULT_THEME[k]).toUpperCase();
+      if (!/^#[0-9A-F]{6}$/.test(v)) return null;
+      out[k] = v;
+    }
+    out.fontTitle = THEME_FONTS.indexOf(str(t.fontTitle)) >= 0 ? str(t.fontTitle) : DEFAULT_THEME.fontTitle;
+    out.fontBody = THEME_FONTS.indexOf(str(t.fontBody)) >= 0 ? str(t.fontBody) : DEFAULT_THEME.fontBody;
+    out.radius = ["0", "1", "2"].indexOf(str(t.radius)) >= 0 ? str(t.radius) : DEFAULT_THEME.radius;
+    out.italic = t.italic === true || t.italic === "true";
+    return out;
+  }
+
+  // Historique : suppression selon la durée de conservation.
+  //  - 0 (par défaut) : les lignes d'un test (début, restitution, annulation) sont effacées dès le retour du matériel ;
+  //    seules restent les lignes du test en cours et les événements sans donnée client (ajout de matériel, indisponibilité…).
+  //  - N mois : les lignes plus anciennes que N mois sont effacées.
+  var TEST_ACTIONS = ["Début de test", "Restitution", "Annulation"];
+  function purgeHistory(db, ctx, dirty) {
+    var mois = num(getSetting(db, "conservationMois"), 0), avant = db.historique.length;
+    if (mois <= 0) {
+      db.historique = db.historique.filter(function (h) {
+        if (TEST_ACTIONS.indexOf(h.action) < 0) return true;
+        if (h.action !== "Début de test") return false;
+        var it = itemById(db, h.itemId);
+        return !!(it && it.statut === "En test" && it.debut && Date.parse(h.date) >= Date.parse(it.debut) - 60000);
+      });
+      if (db.historique.length !== avant) dirty.historique = true;
+      return;
+    }
+    var limite = Date.parse(ctx.now()) - mois * 30.44 * 86400000, avant = db.historique.length;
+    db.historique = db.historique.filter(function (h) { var d = Date.parse(h.date); return isNaN(d) || d >= limite; });
+    if (db.historique.length !== avant) dirty.historique = true;
+  }
 
   /* ------------------------------ comptes ------------------------------ */
   // Crée le premier compte administrateur si la base n'en contient aucun.
@@ -634,6 +808,8 @@ var KT = (function () {
     it.vols = Math.round(num(it.vols)) + vols;
     it.heures = round2(num(it.heures) + heures);
     it.statut = "Disponible"; it.clientId = ""; it.debut = ""; it.echeance = ""; it.retardSignale = "";
+    // La remarque de retour (ex. dommage constaté) reste sur la fiche du matériel, sans le nom du client.
+    if (remarque) it.remarque = (frDate(ctx.now()).split(" à ")[0] + " (retour) : " + remarque + (str(it.remarque) ? " | " + str(it.remarque) : "")).slice(0, 300);
     addHistory(db, ctx, annulation ? "Annulation" : "Restitution", it, historyName(db, client),
       { vols: vols, heures: heures, remarque: remarque, par: admin ? admin.nom : "" });
     dirty.materiel = dirty.historique = true;
@@ -734,6 +910,27 @@ var KT = (function () {
       setSetting(db, "emailReference", lower(s.emailReference));
     }
     if (s.garderNomHistorique !== undefined) setSetting(db, "garderNomHistorique", s.garderNomHistorique === true || s.garderNomHistorique === "true" ? "true" : "false");
+    if (s.theme !== undefined) {
+      if (s.theme === "" || s.theme === null) setSetting(db, "theme", "");
+      else { var th = cleanTheme(s.theme); if (!th) return fail("Apparence invalide."); setSetting(db, "theme", JSON.stringify(th)); }
+    }
+    if (s.rgpdResponsable !== undefined) setSetting(db, "rgpdResponsable", str(s.rgpdResponsable).slice(0, 120));
+    if (s.rgpdAdresse !== undefined) setSetting(db, "rgpdAdresse", str(s.rgpdAdresse).slice(0, 250));
+    if (s.rgpdSiren !== undefined) {
+      var siren = str(s.rgpdSiren).replace(/\s+/g, "");
+      if (siren && !/^\d{9}(\d{5})?$/.test(siren)) return fail("SIREN (9 chiffres) ou SIRET (14 chiffres) invalide.");
+      setSetting(db, "rgpdSiren", siren);
+    }
+    if (s.rgpdEmail !== undefined) {
+      if (str(s.rgpdEmail) && !isEmail(s.rgpdEmail)) return fail("E-mail de contact « données personnelles » invalide.");
+      setSetting(db, "rgpdEmail", lower(s.rgpdEmail));
+    }
+    if (s.conservationMois !== undefined) {
+      var m = Math.round(num(s.conservationMois, -1));
+      if (m < 0 || m > 120) return fail("Durée de conservation de l'historique : au retour du matériel, ou entre 1 et 120 mois.");
+      setSetting(db, "conservationMois", String(m));
+      purgeHistory(db, ctx, dirty);
+    }
     dirty.reglages = true;
     return { ok: true };
   }
@@ -769,6 +966,53 @@ var KT = (function () {
     return { ok: true };
   }
 
+  /* --------------------- droits des personnes (RGPD) --------------------- */
+  // Droit d'accès / portabilité : tout ce que la base contient sur une adresse e-mail.
+  function rgpdExport(db, req, ctx, admin, dirty) {
+    var email = lower(req.email);
+    if (!isEmail(email)) return fail("Adresse e-mail invalide.");
+    var client = null;
+    db.clients.forEach(function (c) { if (lower(c.email) === email) client = c; });
+    var noms = client ? [lower(client.nom)] : [];
+    if (str(req.nom)) noms.push(lower(req.nom));
+    var hist = db.historique.filter(function (h) { return noms.indexOf(lower(h.client)) >= 0; });
+    var enTest = client ? db.materiel.filter(function (m) { return m.statut === "En test" && m.clientId === client.id; }).map(label) : [];
+    addHistory(db, ctx, "RGPD — demande d'accès traitée", null, "", { par: admin.nom, materiel: "—" });
+    dirty.historique = true;
+    return { ok: true, export: {
+      dateExport: ctx.now(), responsable: getSetting(db, "rgpdResponsable") || getSetting(db, "appName"),
+      fiche: client ? { nom: client.nom, email: client.email, telephone: client.telephone, enregistreLe: client.creeLe } : null,
+      materielEnTest: enTest,
+      historique: hist.map(function (h) { return { date: h.date, action: h.action, materiel: h.materiel, vols: h.vols, heures: h.heures, remarque: h.remarque }; }),
+      information: client ? "Fiche active : elle sera supprimée automatiquement à la restitution du matériel." : "Aucune fiche active : les coordonnées ont déjà été supprimées (ou n'ont jamais été enregistrées)."
+    } };
+  }
+  // Droit à l'effacement : fiche client + nom dans l'historique.
+  function rgpdErase(db, req, ctx, admin, dirty) {
+    var email = lower(req.email);
+    if (!isEmail(email)) return fail("Adresse e-mail invalide.");
+    var client = null;
+    db.clients.forEach(function (c) { if (lower(c.email) === email) client = c; });
+    if (client && db.materiel.some(function (m) { return m.statut === "En test" && m.clientId === client.id; })) {
+      return fail("Cette personne a du matériel en test : faites d'abord la restitution (ou l'annulation). Sa fiche sera alors supprimée automatiquement.");
+    }
+    var noms = client ? [lower(client.nom)] : [];
+    if (str(req.nom)) noms.push(lower(req.nom));
+    var n = 0;
+    db.historique.forEach(function (h) { if (noms.indexOf(lower(h.client)) >= 0) { h.client = "Client (anonymisé)"; n++; } });
+    if (client) db.clients = db.clients.filter(function (c) { return c.id !== client.id; });
+    addHistory(db, ctx, "RGPD — demande d'effacement traitée", null, "", { par: admin.nom, materiel: "—", remarque: n + " ligne(s) d'historique anonymisée(s)" + (client ? ", fiche supprimée" : "") });
+    dirty.clients = dirty.historique = true;
+    return { ok: true, ficheSupprimee: !!client, lignes: n };
+  }
+  function anonymizeHistory(db, req, ctx, admin, dirty) {
+    var n = 0;
+    db.historique.forEach(function (h) { if (h.client && h.client !== "Client (anonymisé)") { h.client = "Client (anonymisé)"; n++; } });
+    addHistory(db, ctx, "RGPD — historique anonymisé", null, "", { par: admin.nom, materiel: "—", remarque: n + " ligne(s)" });
+    dirty.historique = true;
+    return { ok: true, lignes: n };
+  }
+
   /* ------------------------------ retards ------------------------------ */
   // Appelé par le déclencheur horaire (Code.gs) : un seul rappel par test en retard.
   function checkOverdue(db, ctx) {
@@ -790,7 +1034,8 @@ var KT = (function () {
     startTestAdmin: function (db, req, ctx, u, d) { return startTest(db, req, ctx, u, d); },
     returnItemAdmin: function (db, req, ctx, u, d) { return returnItem(db, req, ctx, u, d); },
     saveItem: saveItem, deleteItem: deleteItem, setAvailability: setAvailability,
-    saveSettings: saveSettings, changePassword: changePassword, saveUser: saveUser, deleteUser: deleteUser
+    saveSettings: saveSettings, changePassword: changePassword, saveUser: saveUser, deleteUser: deleteUser,
+    rgpdExport: rgpdExport, rgpdErase: rgpdErase, anonymizeHistory: anonymizeHistory
   };
 
   function handle(db, req, ctx) {
@@ -798,6 +1043,7 @@ var KT = (function () {
     Object.keys(SCHEMA).forEach(function (t) { if (!Array.isArray(db[t])) db[t] = []; });
     db.materiel.forEach(normalizeItem);
     ensureAdmin(db, ctx, dirty);
+    purgeHistory(db, ctx, dirty);
     var res;
     try {
       var a = str(req && req.action);
@@ -822,11 +1068,13 @@ var KT = (function () {
       dirty = {};   // rien n'est écrit si l'action a échoué en cours de route
     }
     if (res && res.ok === false && !dirty.comptes) dirty = {};
+    if (res && res.ok) purgeHistory(db, ctx, dirty);   // ex. restitution : l'historique du test est effacé aussitôt
     return { res: res, dirty: Object.keys(dirty).filter(function (k) { return dirty[k]; }) };
   }
 
   return {
     SCHEMA: SCHEMA, TYPES: TYPES, HOMOLOGATIONS: HOMOLOGATIONS, DEFAULT_SETTINGS: DEFAULT_SETTINGS, DEFAULT_ADMIN: DEFAULT_ADMIN,
+    DEFAULT_THEME: DEFAULT_THEME, THEME_FONTS: THEME_FONTS, THEME_COLORS: THEME_COLORS, cleanTheme: cleanTheme, COPYRIGHT: COPYRIGHT, COPYRIGHT_LONG: COPYRIGHT_LONG,
     handle: handle, checkOverdue: checkOverdue, label: label, hoursLabel: hoursLabel, frDate: frDate
   };
 })();
@@ -983,7 +1231,7 @@ var KT = (function () {
     finally { setBusy(false); }
     await refresh();
   }
-  function logout() { session = null; adminData = null; saveSession(); view = "client"; closeModal("forcePwdModal"); toast("Vous êtes déconnecté."); renderAll(); refresh(); }
+  function logout() { themeDraft = null; session = null; adminData = null; saveSession(); view = "client"; closeModal("forcePwdModal"); toast("Vous êtes déconnecté."); renderAll(); refresh(); }
   function toggleView() { view = view === "admin" ? "client" : "admin"; renderAll(); window.scrollTo(0, 0); }
   function openForcePwd() { ["fpOld", "fpNew", "fpNew2"].forEach(id => { $(id).value = ""; }); openModal("forcePwdModal"); }
   async function changePassword(oldId, newId, new2Id) {
@@ -1013,21 +1261,197 @@ var KT = (function () {
   }
   // Icône carrée (écran d'accueil, onglet, centre des QR codes) fabriquée à partir du logo.
   async function squareIcon(src, light) {
-    const key = "I" + src.length + src.slice(-40);
+    const key = "I" + src.length + src.slice(-40) + (light ? currentTheme().primary : "");
     if (brandCache[key]) return brandCache[key];
     try {
       const img = await loadImage(src), S = 192, c = document.createElement("canvas"); c.width = c.height = S;
-      const ctx = c.getContext("2d"); ctx.fillStyle = light ? "#009DE2" : "#ffffff"; ctx.fillRect(0, 0, S, S);
+      const ctx = c.getContext("2d"); ctx.fillStyle = light ? currentTheme().primary : "#ffffff"; ctx.fillRect(0, 0, S, S);
       const k = Math.min(S * 0.8 / img.width, S * 0.8 / img.height), w = img.width * k, h = img.height * k;
       ctx.drawImage(img, (S - w) / 2, (S - h) / 2, w, h);
       brandCache[key] = c.toDataURL("image/png");
     } catch (e) { brandCache[key] = DEFAULT_ICON; }
     return brandCache[key];
   }
+
+  /* ============================ APPARENCE (THÈME) ============================ */
+  const THEME_PRESETS = [
+    { nom: "Montagne", t: { primary: "#2F7D4F", accent: "#E4572E", dark: "#1E2B24", headerBg: "#1E2B24", titleColor: "#FFFFFF", pageBg: "#F3F1EA", fontTitle: "Oswald", fontBody: "Lato", radius: "0", italic: false } },
+    { nom: "Ciel de nuit", t: { primary: "#4C6EF5", accent: "#FFD43B", dark: "#1B1F3B", headerBg: "#1B1F3B", titleColor: "#FFD43B", pageBg: "#EEF0F8", fontTitle: "Montserrat", fontBody: "Nunito", radius: "2", italic: false } },
+    { nom: "Coucher de soleil", t: { primary: "#D9480F", accent: "#7048E8", dark: "#3B1F1A", headerBg: "#FFF4E6", titleColor: "#D9480F", pageBg: "#FFF8F0", fontTitle: "Poppins", fontBody: "Poppins", radius: "2", italic: false } },
+    { nom: "Sobre", t: { primary: "#334155", accent: "#0EA5E9", dark: "#0F172A", headerBg: "#FFFFFF", titleColor: "#0F172A", pageBg: "#F8FAFC", fontTitle: "Roboto", fontBody: "Roboto", radius: "1", italic: false } }
+  ];
+  const THEME_LABELS = { primary: "Couleur principale (boutons, liens, onglets)", accent: "Couleur d'accent (boutons d'action, soulignements)", dark: "Couleur foncée (textes, petits boutons)",
+    headerBg: "Fond de la barre du haut", titleColor: "Couleur du nom de l'application", pageBg: "Fond de la page" };
+  let themeDraft = null;   // apparence en cours de modification (aperçu), pas encore enregistrée
+  function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function rgbHex(r) { return "#" + r.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("").toUpperCase(); }
+  function mix(h, h2, t) { const a = hexRgb(h), b = hexRgb(h2); return rgbHex(a.map((v, i) => v + (b[i] - v) * t)); }
+  function lum(h) { return hexRgb(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0); }
+  function contrast(a, b) { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function textOn(bg, dark) { const d = dark || "#1F1F1F"; return contrast(bg, "#FFFFFF") >= contrast(bg, d) ? "#FFFFFF" : d; }
+  function savedTheme() { return KT.cleanTheme(settings.theme || "") || Object.assign({}, KT.DEFAULT_THEME); }
+  function currentTheme() { return themeDraft || savedTheme(); }
+  const loadedFonts = new Set(["Urbanist", "Exo 2"]);
+  function ensureFont(f) {
+    if (!f || loadedFonts.has(f)) return; loadedFonts.add(f);
+    const l = document.createElement("link"); l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=" + encodeURIComponent(f).replace(/%20/g, "+") + ":wght@400;700&display=swap";
+    document.head.appendChild(l);
+  }
+  function applyTheme() {
+    const t = currentTheme(), r = document.documentElement.style;
+    // Le bouton principal doit rester lisible : si la couleur principale est trop claire, on la fonce pour les fonds de boutons.
+    let p700 = mix(t.primary, "#000000", 0.2);
+    if (contrast(p700, "#FFFFFF") < 4.5 && contrast(p700, "#1F1F1F") < 4.5) p700 = mix(t.primary, "#000000", 0.4);
+    const v = {
+      "--p": t.primary, "--p50": mix(t.primary, "#FFFFFF", 0.9), "--p100": mix(t.primary, "#FFFFFF", 0.8), "--p200": mix(t.primary, "#FFFFFF", 0.6), "--p300": mix(t.primary, "#FFFFFF", 0.4),
+      "--p600": mix(t.primary, "#000000", 0.1), "--p700": p700, "--p800": mix(t.primary, "#000000", 0.35), "--pText": textOn(p700, t.dark),
+      "--a": t.accent, "--aHover": mix(t.accent, "#000000", 0.12), "--aText": textOn(t.accent, t.dark),
+      "--d": t.dark, "--dHover": mix(t.dark, "#FFFFFF", 0.15), "--dText": textOn(t.dark),
+      "--hBg": t.headerBg, "--hText": textOn(t.headerBg, t.dark), "--title": t.titleColor, "--page": t.pageBg,
+      "--r": t.radius === "0" ? "0" : t.radius === "2" ? "2.2" : "1", "--fTitle": "'" + t.fontTitle + "'", "--fBody": "'" + t.fontBody + "'", "--nameStyle": t.italic ? "italic" : "normal"
+    };
+    Object.keys(v).forEach(k => r.setProperty(k, v[k]));
+    ensureFont(t.fontTitle); ensureFont(t.fontBody);
+    const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute("content", t.headerBg);
+    updateLogoPills();
+  }
+  // Logo et barre du haut de même luminosité → le logo est posé sur une pastille contrastée pour rester visible.
+  async function pillFor(src) {
+    const t = currentTheme(), logoLight = await isLightImage(src || DEFAULT_LOGO), headerLight = lum(t.headerBg) > 0.45;
+    if (logoLight && headerLight) return { cls: " rounded px-1 py-0.5", bg: t.dark };
+    if (!logoLight && !headerLight) return { cls: " rounded px-1 py-0.5", bg: "#FFFFFF" };
+    return { cls: "", bg: "" };
+  }
+  async function updateLogoPills() {
+    const a = await pillFor(settings.logo || ""); $("appLogoWrap").className = "inline-flex items-center shrink-0" + a.cls; $("appLogoWrap").style.background = a.bg;
+    const draft = typeof draftLogo !== "undefined" && draftLogo !== null ? draftLogo : (settings.logo || "");
+    const b = await pillFor(draft); $("sLogoPreviewWrap").className = "inline-flex items-center" + b.cls; $("sLogoPreviewWrap").style.background = b.bg;
+  }
+  function renderThemeEditor() {
+    const t = currentTheme();
+    $("themePresets").innerHTML = THEME_PRESETS.map((p, i) => {
+      const on = THEME_KEYS_EQ(p.t, t);
+      return `<button onclick="pickPreset(${i})" class="preset-btn ${on ? "on" : ""} rounded-lg overflow-hidden text-left bg-white shadow-sm">
+        <div class="flex h-6">${[p.t.headerBg, p.t.primary, p.t.accent, p.t.dark].map(c => `<span style="flex:1;background:${c}"></span>`).join("")}</div>
+        <div class="px-2 py-1 font-bold text-[11px]" style="font-family:'${p.t.fontTitle}',sans-serif">${esc(p.nom)}</div></button>`;
+    }).join("");
+    if (!$("themeColors").dataset.built) {
+      $("themeColors").innerHTML = KT.THEME_COLORS.map(k => `<label class="flex items-center gap-2 border border-slate-200 rounded-lg p-2">
+        <input type="color" id="thc-${k}" oninput="themeColorInput('${k}', this.value)" class="w-10 h-9 p-0 border-0 bg-transparent cursor-pointer shrink-0">
+        <span class="min-w-0 flex-1"><span class="block text-[11px] text-slate-600 leading-tight">${esc(THEME_LABELS[k])}</span>
+        <input type="text" id="tht-${k}" maxlength="7" oninput="themeHexInput('${k}', this.value)" class="w-24 mt-1 p-1 border border-slate-300 rounded font-mono text-[11px] uppercase"></span></label>`).join("");
+      const opts = KT.THEME_FONTS.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join("");
+      $("thFontTitle").innerHTML = opts; $("thFontBody").innerHTML = opts;
+      $("themeColors").dataset.built = "1";
+    }
+    KT.THEME_COLORS.forEach(k => { $("thc-" + k).value = t[k].toLowerCase(); if (document.activeElement !== $("tht-" + k)) $("tht-" + k).value = t[k]; });
+    $("thFontTitle").value = t.fontTitle; $("thFontBody").value = t.fontBody; $("thRadius").value = t.radius; $("thItalic").checked = !!t.italic;
+    const warn = [];
+    if (contrast(t.titleColor, t.headerBg) < 3) warn.push("le nom de l'application est peu lisible sur la barre du haut");
+    if (contrast(t.dark, t.pageBg) < 4.5) warn.push("les textes sont peu lisibles sur le fond de page");
+    $("themeWarn").textContent = warn.length ? "⚠️ Attention : " + warn.join(" ; ") + "." : ""; show("themeWarn", warn.length > 0);
+  }
+  function THEME_KEYS_EQ(a, b) { a = KT.cleanTheme(a); b = KT.cleanTheme(b); return !!a && !!b && JSON.stringify(a) === JSON.stringify(b); }
+  function pickPreset(i) { themeDraft = Object.assign({}, KT.cleanTheme(THEME_PRESETS[i].t)); applyTheme(); renderThemeEditor(); }
+  function themeColorInput(k, v) { themeDraft = Object.assign({}, currentTheme(), { [k]: v.toUpperCase() }); $("tht-" + k).value = v.toUpperCase(); applyTheme(); renderThemeEditor(); }
+  function themeHexInput(k, v) {
+    v = v.trim(); if (v && v[0] !== "#") v = "#" + v;
+    if (!/^#[0-9a-fA-F]{6}$/.test(v)) return;
+    themeDraft = Object.assign({}, currentTheme(), { [k]: v.toUpperCase() }); applyTheme(); renderThemeEditor();
+  }
+  function themeInput() {
+    themeDraft = Object.assign({}, currentTheme(), { fontTitle: $("thFontTitle").value, fontBody: $("thFontBody").value, radius: $("thRadius").value, italic: $("thItalic").checked });
+    applyTheme(); renderThemeEditor();
+  }
+  function cancelTheme() { themeDraft = null; applyTheme(); renderThemeEditor(); toast("Apparence enregistrée rétablie."); }
+  async function saveTheme() {
+    const t = KT.cleanTheme(currentTheme());
+    if (!t) { toast("Apparence invalide.", "error"); return; }
+    const r = await call({ action: "saveSettings", settings: { theme: t } }, "Apparence enregistrée pour tous les appareils.");
+    if (r && r.ok) { settings.theme = JSON.stringify(t); themeDraft = null; brandKey = ""; await refresh(); }
+  }
+
+  /* ============================ COPYRIGHT, RGPD, MENTIONS LÉGALES ============================ */
+  function respName() { return settings.rgpdResponsable || "la structure qui exploite cette application (" + (settings.appName || "") + ")"; }
+  function respContact() { return settings.rgpdEmail ? `<a class="underline" href="mailto:${esc(settings.rgpdEmail)}">${esc(settings.rgpdEmail)}</a>` : "le personnel sur place"; }
+  function privacyHtml() {
+    const mois = Number(settings.conservationMois || 0), garde = settings.garderNomHistorique === "true";
+    return `<p><b>Responsable du traitement :</b> ${esc(respName())}${settings.rgpdAdresse ? ", " + esc(settings.rgpdAdresse) : ""}${settings.rgpdSiren ? " (SIREN/SIRET " + esc(settings.rgpdSiren) + ")" : ""}. Contact : ${respContact()}.</p>
+      <h4>Quelles données ?</h4><p>Vos nom et prénom, adresse e-mail et numéro de téléphone, ainsi que le matériel prêté, les dates de début et de retour, le nombre de vols et le temps de vol déclarés. Aucune autre donnée n'est demandée ; le PTV et la taille saisis pour filtrer les listes ne sont pas enregistrés.</p>
+      <h4>Pourquoi ?</h4><p>Uniquement pour gérer votre prêt d'essai : identifier qui a le matériel, vous joindre en cas de besoin ou de retard, vous envoyer le contrat et la confirmation de restitution, suivre l'usure du matériel. Base légale : l'exécution du contrat de prêt (article 6.1.b du RGPD). Aucune utilisation commerciale ni prospection, aucune décision automatisée.</p>
+      <h4>Combien de temps ?</h4><ul>
+        <li>Vos coordonnées sont <b>supprimées automatiquement</b> dès que tout le matériel prêté est rendu.</li>
+        <li>${mois > 0 ? `L'historique de vos tests (dates, vols, heures, remarques) est conservé ${mois} mois${garde ? ", avec votre nom" : " <b>sans votre nom</b> (« Client (anonymisé) »)"}, pour le suivi de sécurité du matériel.` : `L'historique de votre test est <b>effacé lui aussi au retour du matériel</b>. Seuls le nombre de vols et les heures sont ajoutés au compteur du matériel, sans aucun lien avec vous.`}</li>
+        <li>Les e-mails de confirmation (copie à la structure) suivent la durée de conservation de la messagerie de la structure.</li></ul>
+      <h4>Qui y a accès ?</h4><p>Seuls les administrateurs habilités de la structure (accès protégé par mot de passe). Les données sont hébergées dans un tableur Google Sheets du compte Google de la structure (Google Ireland Ltd / Google LLC) ; des transferts hors de l'Union européenne peuvent avoir lieu dans le cadre des garanties prévues par Google (clauses contractuelles types, cadre de protection des données UE–États-Unis). Elles ne sont ni vendues ni cédées.</p>
+      <h4>Vos droits</h4><p>Vous pouvez demander l'accès à vos données, leur rectification, leur effacement, la limitation du traitement, vous y opposer, ou en recevoir une copie (portabilité), en écrivant à ${respContact()}. Une réponse vous sera apportée dans un délai d'un mois. Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL : <a class="underline" href="https://www.cnil.fr/fr/adresser-une-plainte" target="_blank" rel="noopener">www.cnil.fr</a> ou CNIL – 3 place de Fontenoy – TSA 80715 – 75334 Paris Cedex 07.</p>
+      <h4>Cookies et stockage</h4><p>L'application ne dépose aucun cookie publicitaire ni de mesure d'audience. Elle utilise seulement le stockage de votre navigateur pour fonctionner (session administrateur, dernières données affichées), ce qui ne nécessite pas de consentement. L'affichage charge des polices et bibliothèques depuis Google Fonts, Cloudflare et Tailwind (votre adresse IP leur est alors transmise techniquement).</p>`;
+  }
+  function legalHtml() {
+    return `<h4>Éditeur du service</h4><p>${esc(respName())}${settings.rgpdAdresse ? "<br>" + esc(settings.rgpdAdresse) : ""}${settings.rgpdSiren ? "<br>SIREN/SIRET : " + esc(settings.rgpdSiren) : ""}${settings.rgpdEmail ? "<br>Contact : " + respContact() : ""}</p>
+      <h4>Hébergement</h4><p>Pages de l'application : GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis). Données : Google Sheets / Google Apps Script (Google Ireland Ltd, Gordon House, Barrow Street, Dublin 4, Irlande).</p>
+      <h4>Propriété intellectuelle</h4><p>${esc(KT.COPYRIGHT_LONG)}</p>
+      <p>Les marques, noms et logos affichés (dont ceux des fabricants de matériel) appartiennent à leurs titulaires respectifs et sont utilisés avec leur accord.</p>
+      <h4>Données personnelles</h4><p>Voir <button type="button" class="underline font-bold" onclick="closeModal('legalModal');openPrivacy()">Vos données et vos droits</button>.</p>`;
+  }
+  function openPrivacy() { $("privacyText").innerHTML = privacyHtml(); openModal("privacyModal"); }
+  function openLegal() { $("legalText").innerHTML = legalHtml(); openModal("legalModal"); }
+
+  // Fiche du registre des activités de traitement (article 30 du RGPD), prête à imprimer.
+  function printRegistre() {
+    const s = (adminData && adminData.settings) || settings, row = (k, v) => `<tr><td style="width:32%"><b>${k}</b></td><td>${v}</td></tr>`;
+    $("qrPrintArea").innerHTML = `<div class="doc-print"><h2>Registre des activités de traitement — fiche</h2>
+      <table>
+        ${row("Traitement", "Gestion des prêts d'essai de voiles et sellettes de parapente (application « " + esc(s.appName) + " »)")}
+        ${row("Responsable du traitement", esc(s.rgpdResponsable || "à compléter") + (s.rgpdAdresse ? "<br>" + esc(s.rgpdAdresse) : "") + (s.rgpdSiren ? "<br>SIREN/SIRET " + esc(s.rgpdSiren) : "") + (s.rgpdEmail ? "<br>" + esc(s.rgpdEmail) : ""))}
+        ${row("Finalités", "Suivi du matériel prêté, contact du pilote pendant le test, envoi du contrat et des confirmations, suivi de l'usure et de la sécurité du matériel.")}
+        ${row("Base légale", "Exécution du contrat de prêt (art. 6.1.b RGPD) ; intérêt légitime pour la copie « trace » des e-mails et le suivi de sécurité (art. 6.1.f).")}
+        ${row("Personnes concernées", "Pilotes clients empruntant du matériel en test ; administrateurs de l'application.")}
+        ${row("Catégories de données", "Clients : nom, prénom, e-mail, téléphone, matériel prêté, dates, vols et temps de vol déclarés, remarques. Administrateurs : nom, identifiant, e-mail, empreinte du mot de passe. Aucune donnée sensible.")}
+        ${row("Destinataires", "Administrateurs habilités de la structure. Sous-traitants : Google (hébergement des données, envoi des e-mails), GitHub (hébergement des pages).")}
+        ${row("Transferts hors UE", "Possibles via Google LLC et GitHub, Inc. (États-Unis), encadrés par les clauses contractuelles types et le cadre de protection des données UE–États-Unis.")}
+        ${row("Durées de conservation", "Coordonnées clients : jusqu'à la restitution de tout le matériel, puis suppression automatique. Historique des tests : " + (Number(s.conservationMois || 0) > 0 ? esc(s.conservationMois) + " mois, " + (s.garderNomHistorique === "true" ? "avec le nom du client" : "anonymisé") : "effacé au retour du matériel (seuls les compteurs de vols et d'heures du matériel sont conservés, sans lien avec le client)") + ". Comptes administrateurs : jusqu'à leur suppression.")}
+        ${row("Mesures de sécurité", "Accès administrateur par identifiant et mot de passe (empreinte salée, jamais en clair), sessions signées et limitées à 14 jours, limitation des tentatives de connexion, mot de passe initial à changer obligatoirement, données clients non visibles sans connexion, minimisation (3 données client), suppression automatique, anonymisation de l'historique, traçabilité des actions.")}
+        ${row("Exercice des droits", "Demandes à " + esc(s.rgpdEmail || "l'adresse de contact de la structure") + ", réponse sous un mois. Export et effacement disponibles dans Réglages › Données personnelles.")}
+        ${row("Date de mise à jour", new Date().toLocaleDateString("fr-FR"))}
+      </table><p style="margin-top:6mm;font-size:8pt">${esc(KT.COPYRIGHT)} — fiche générée par l'application.</p></div>`;
+    launchPrint();
+  }
+  async function saveRgpd() {
+    const r = await call({ action: "saveSettings", settings: { rgpdResponsable: $("gResp").value, rgpdAdresse: $("gAdresse").value, rgpdSiren: $("gSiren").value, rgpdEmail: $("gEmail").value, conservationMois: $("gConserv").value } }, "Informations RGPD enregistrées.");
+    if (r && r.ok) refresh();
+  }
+  let lastExport = null;
+  async function rgpdExport() {
+    const r = await call({ action: "rgpdExport", email: $("gReqEmail").value.trim(), nom: $("gReqNom").value.trim() });
+    if (!r || !r.ok) return;
+    lastExport = r.export; $("exportText").textContent = JSON.stringify(r.export, null, 2); openModal("exportModal");
+  }
+  function copyExport() { try { navigator.clipboard.writeText($("exportText").textContent); toast("Copié."); } catch (e) { toast("Copie impossible : sélectionnez le texte.", "error"); } }
+  function downloadExport() {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([$("exportText").textContent], { type: "application/json" }));
+    a.download = "donnees-personnelles-" + new Date().toISOString().slice(0, 10) + ".json"; document.body.appendChild(a); a.click(); a.remove();
+  }
+  async function rgpdErase() {
+    const email = $("gReqEmail").value.trim();
+    if (!email) { toast("Indiquez l'e-mail de la personne.", "error"); return; }
+    if (!confirm(`Effacer les données de ${email} ? Sa fiche (si elle existe) est supprimée et son nom est retiré de l'historique. Action définitive.`)) return;
+    const r = await call({ action: "rgpdErase", email, nom: $("gReqNom").value.trim() });
+    if (r && r.ok) { toast(`Effacement fait : ${r.ficheSupprimee ? "fiche supprimée, " : "aucune fiche active, "}${r.lignes} ligne(s) d'historique anonymisée(s).`); $("gReqEmail").value = ""; $("gReqNom").value = ""; refresh(); }
+  }
+  async function anonymizeAll() {
+    if (!confirm("Remplacer tous les noms de clients de l'historique par « Client (anonymisé) » ? Action définitive.")) return;
+    const r = await call({ action: "anonymizeHistory" });
+    if (r && r.ok) { toast(r.lignes + " ligne(s) anonymisée(s)."); refresh(); }
+  }
+
   let brandKey = "", qrCenterLogo = QR_LOGO_DEFAULT, manifestUrl = "";
   async function applyBranding() {
     const name = settings.appName || KT.DEFAULT_SETTINGS.appName, logo = settings.logo || "";
-    const key = name + "|" + logo.length + logo.slice(-40);
+    applyTheme();
+    $("copyrightLine").textContent = KT.COPYRIGHT + " · " + name;
+    const key = name + "|" + logo.length + logo.slice(-40) + "|" + JSON.stringify(currentTheme());
     if (key === brandKey) return;
     brandKey = key;
     document.title = name;
@@ -1035,7 +1459,7 @@ var KT = (function () {
     $("metaAppleTitle").setAttribute("content", name);
     const img = $("appLogo"); img.src = logo || DEFAULT_LOGO;
     const light = logo ? await isLightImage(logo) : false;
-    $("appLogoWrap").className = "inline-flex items-center shrink-0" + (light ? " bg-green-950 rounded px-1 py-0.5" : "");
+    updateLogoPills();
     const icon = logo ? await squareIcon(logo, light) : DEFAULT_ICON;
     $("favicon").href = icon; $("appleIcon").href = icon;
     qrCenterLogo = logo ? icon : QR_LOGO_DEFAULT;
@@ -1046,7 +1470,7 @@ var KT = (function () {
       if (!/^https?:/.test(location.protocol)) return;
       const base = location.origin + location.pathname;
       const m = { name, short_name: name.slice(0, 12), lang: "fr", id: base, start_url: base, scope: base.replace(/[^/]*$/, ""), display: "standalone", orientation: "portrait",
-        background_color: "#ffffff", theme_color: "#ffffff", icons: [{ src: icon, sizes: "192x192", type: "image/png", purpose: "any" }] };
+        background_color: currentTheme().pageBg, theme_color: currentTheme().headerBg, icons: [{ src: icon, sizes: "192x192", type: "image/png", purpose: "any" }] };
       let link = document.querySelector("link[rel=manifest]");
       if (!link) { link = document.createElement("link"); link.rel = "manifest"; document.head.appendChild(link); }
       if (manifestUrl) URL.revokeObjectURL(manifestUrl);
@@ -1061,8 +1485,7 @@ var KT = (function () {
     const logo = draftLogo !== null ? draftLogo : (settings.logo || "");
     $("sNamePreview").textContent = name;
     $("sLogoPreview").src = logo || DEFAULT_LOGO;
-    const light = logo ? await isLightImage(logo) : false;
-    $("sLogoPreviewWrap").className = "inline-flex items-center" + (light ? " bg-green-950 rounded px-1 py-0.5" : "");
+    updateLogoPills();
   }
   async function importLogo(input) {
     const file = input.files && input.files[0]; input.value = "";
@@ -1349,12 +1772,15 @@ var KT = (function () {
     $("sAppName").value = s.appName || ""; previewBranding();
     $("sDuree").value = s.dureeHeures; $("sEmailRef").value = s.emailReference || ""; $("sGarderNom").checked = s.garderNomHistorique === "true";
     $("sContrat").value = s.contrat || "";
+    $("gResp").value = s.rgpdResponsable || ""; $("gAdresse").value = s.rgpdAdresse || ""; $("gSiren").value = s.rgpdSiren || "";
+    $("gEmail").value = s.rgpdEmail || ""; $("gConserv").value = ["0", "6", "12", "24", "36"].includes(String(s.conservationMois)) ? String(s.conservationMois) : "0";
+    renderThemeEditor();
     const me = adminData.moi;
     $("usersList").innerHTML = adminData.comptes.map(u => `<div class="flex items-center justify-between gap-2 border border-slate-200 rounded-lg px-2 py-1.5">
       <span class="min-w-0 break-words"><b>${esc(u.nom)}</b> <span class="text-slate-400">· ${esc(u.identifiant)}${u.email ? " · " + esc(u.email) : ""}${u.aChanger ? " · mot de passe provisoire" : ""}</span></span>
       ${u.id !== me.id ? `<button onclick="deleteUser(${jsArg(u.id)})" class="px-2 py-1 border border-rose-300 text-rose-600 rounded shrink-0">✕</button>` : `<span class="text-[10px] text-slate-400 shrink-0">vous</span>`}
     </div>`).join("");
-    $("aboutInfo").innerHTML = `${esc(settings.appName)} — version ${esc(APP_VERSION)} · ${DEMO ? "mode démonstration (données sur cet appareil)" : "base Google Sheets connectée"} · ${adminData.items.length} matériel(s), ${adminData.clients.length} client(s) en cours de test.`;
+    $("aboutInfo").innerHTML = `${esc(KT.COPYRIGHT_LONG)}<br>${esc(settings.appName)} — version ${esc(APP_VERSION)} · ${DEMO ? "mode démonstration (données sur cet appareil)" : "base Google Sheets connectée"} · ${adminData.items.length} matériel(s), ${adminData.clients.length} client(s) en cours de test.`;
   }
   async function addUser() {
     const r = await call({ action: "saveUser", nom: $("uNom").value, identifiant: $("uIdent").value, motDePasse: $("uPwd").value, email: $("uEmail").value }, "Administrateur ajouté.");
@@ -1373,6 +1799,7 @@ var KT = (function () {
       $("tab-" + x).className = "py-2 px-3 font-bold text-sm whitespace-nowrap " + (x === t ? "tab-on" : "tab-off");
     });
     if (t === "reglages") { draftLogo = null; renderSettings(); }
+    else if (themeDraft) { themeDraft = null; applyTheme(); toast("Aperçu d'apparence non enregistré : abandonné."); }
   }
 
   /* ============================ QR CODES ============================ */
@@ -1546,7 +1973,7 @@ var KT = (function () {
   }
 
   /* ============================ DÉMARRAGE ============================ */
-  document.addEventListener("keydown", e => { if (e.key === "Escape") ["loginModal", "startModal", "returnModal", "itemModal", "contractModal", "qrModal", "noticeModal"].forEach(closeModal); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") ["loginModal", "startModal", "returnModal", "itemModal", "contractModal", "qrModal", "noticeModal", "privacyModal", "legalModal", "exportModal"].forEach(closeModal); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastRefresh > 15000 && !userIsInteracting()) refresh(); });
   setInterval(() => { if (!document.hidden && !busy && !userIsInteracting()) refresh(); }, 30000);
   setInterval(() => { if (!document.hidden && session && adminData) renderTests(); }, 60000);   // badges « en retard » à jour
